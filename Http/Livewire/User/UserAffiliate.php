@@ -1,10 +1,10 @@
 <?php
 
-namespace MicroweberPackages\Modules\Panel\Http\Livewire\User;
+namespace Modules\SaasPanel\Http\Livewire\User;
 
 
-use MicroweberPackages\Modules\Panel\Models\AffiliateLog;
-use MicroweberPackages\Modules\Panel\Models\Website;
+use Modules\SaasPanel\Models\AffiliateLog;
+use Modules\SaasPanel\Models\Website;
 use MicroweberPackages\User\Models\User;
 
 class UserAffiliate extends \Livewire\Component
@@ -14,7 +14,7 @@ class UserAffiliate extends \Livewire\Component
         $userId = user_id();
         $user = User::find($userId);
 
-        
+
         $getAffiliateLog = AffiliateLog::where('affiliate_id', $userId)->paginate(10);
 
 

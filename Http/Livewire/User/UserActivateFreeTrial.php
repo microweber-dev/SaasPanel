@@ -1,12 +1,12 @@
 <?php
 
-namespace MicroweberPackages\Modules\Panel\Http\Livewire\User;
+namespace Modules\SaasPanel\Http\Livewire\User;
 
 use Illuminate\Support\Carbon;
 use LivewireUI\Modal\ModalComponent;
 use MicroweberPackages\Billing\Models\SubscriptionPlan;
 use MicroweberPackages\Billing\SubscriptionManager;
-use MicroweberPackages\Modules\Panel\UserDemo;
+use Modules\SaasPanel\UserDemo;
 use MicroweberPackages\User\Models\User;
 
 class UserActivateFreeTrial extends ModalComponent

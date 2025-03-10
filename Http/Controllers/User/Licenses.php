@@ -1,5 +1,5 @@
 <?php
-namespace MicroweberPackages\Modules\Panel\Http\Controllers\User;
+namespace Modules\SaasPanel\Http\Controllers\User;
 
 use Illuminate\Routing\Controller;
 

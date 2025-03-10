@@ -1,10 +1,10 @@
 <?php
-namespace MicroweberPackages\Modules\Panel\Console\Commands;
+namespace Modules\SaasPanel\Console\Commands;
 
 use Illuminate\Console\Command;
-use MicroweberPackages\Modules\Panel\Models\Website;
-use MicroweberPackages\Modules\Panel\Models\WebsiteServerAccountPrepared;
-use MicroweberPackages\Modules\Panel\Server\Providers\Structures\ServerAccount;
+use Modules\SaasPanel\Models\Website;
+use Modules\SaasPanel\Models\WebsiteServerAccountPrepared;
+use Modules\SaasPanel\Server\Providers\Structures\ServerAccount;
 use MicroweberPackages\User\Models\User;
 
 class DeleteAllPreparedServerAccountsCommand extends Command

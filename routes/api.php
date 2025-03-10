@@ -3,7 +3,7 @@
 Route::name('api.websites.')
     ->prefix('api/websites')
     // ->middleware(['web'])
-    ->namespace('MicroweberPackages\Modules\Panel\Http\Controllers\Api')
+    ->namespace('Modules\SaasPanel\Http\Controllers\Api')
     ->group(function () {
         Route::get('package-manager/urls', function() {
             return [

@@ -1,19 +1,19 @@
 <?php
 
-namespace MicroweberPackages\Modules\Panel\Http\Livewire\User;
+namespace Modules\SaasPanel\Http\Livewire\User;
 
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Notification;
 use LivewireUI\Modal\ModalComponent;
-use MicroweberPackages\Modules\Panel\Models\Website;
-use MicroweberPackages\Modules\Panel\Models\WebsiteServerPlan;
-use MicroweberPackages\Modules\Panel\Notifications\UserDemoExpiredNotification;
-use MicroweberPackages\Modules\Panel\Notifications\UserWebsiteCreatedNotification;
-use MicroweberPackages\Modules\Panel\Server\Providers\Structures\ServerAccount;
-use MicroweberPackages\Modules\Panel\Server\Providers\Structures\ServerPlan;
-use MicroweberPackages\Modules\Panel\Server\ServerManager;
-use MicroweberPackages\Modules\Panel\Models\WebsiteServer;
-use MicroweberPackages\Modules\Panel\UserDemo;
+use Modules\SaasPanel\Models\Website;
+use Modules\SaasPanel\Models\WebsiteServerPlan;
+use Modules\SaasPanel\Notifications\UserDemoExpiredNotification;
+use Modules\SaasPanel\Notifications\UserWebsiteCreatedNotification;
+use Modules\SaasPanel\Server\Providers\Structures\ServerAccount;
+use Modules\SaasPanel\Server\Providers\Structures\ServerPlan;
+use Modules\SaasPanel\Server\ServerManager;
+use Modules\SaasPanel\Models\WebsiteServer;
+use Modules\SaasPanel\UserDemo;
 use MicroweberPackages\Notification\Models\NotificationMailLog;
 use MicroweberPackages\User\Models\User;
 use MicroweberPackages\Utils\Mail\MailSender;
@@ -59,7 +59,7 @@ class UserWebsiteCreateModal extends ModalComponent
             ];
         }
 
-        $preparedWebsiteTransfer = new \MicroweberPackages\Modules\Panel\PreparedWebsiteTransfer();
+        $preparedWebsiteTransfer = new \Modules\SaasPanel\PreparedWebsiteTransfer();
         $preparedWebsiteTransfer->setUserId($userId);
         $preparedWebsiteTransfer->setTemplateId($this->templateId);
         $preparedWebsiteTransfer->setName($this->name);
@@ -70,7 +70,7 @@ class UserWebsiteCreateModal extends ModalComponent
             $buildStatus = $transferStatus;
         } else {
             // Make new fresh account if there is no prepared
-            $createWebsite = new \MicroweberPackages\Modules\Panel\WebsiteBuilder();
+            $createWebsite = new \Modules\SaasPanel\WebsiteBuilder();
             $createWebsite->setTemplateId($this->templateId);
             $createWebsite->setName($this->name);
             $createWebsite->setUserId($userId);

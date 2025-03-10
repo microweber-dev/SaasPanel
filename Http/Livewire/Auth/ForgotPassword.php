@@ -1,6 +1,6 @@
 <?php
 
-namespace MicroweberPackages\Modules\Panel\Http\Livewire\Auth;
+namespace Modules\SaasPanel\Http\Livewire\Auth;
 
 use DanHarrin\LivewireRateLimiting\Exceptions\TooManyRequestsException;
 use Illuminate\Http\Request;

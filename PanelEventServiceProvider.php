@@ -3,7 +3,7 @@ namespace MicroweberPackages\Modules\Panel;
 
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Foundation\Support\Providers\EventServiceProvider;
-use MicroweberPackages\Modules\Panel\Listeners\AffiliateListener;
+use Modules\SaasPanel\Listeners\AffiliateListener;
 
 class PanelEventServiceProvider extends EventServiceProvider
 {

@@ -3,12 +3,12 @@
 namespace MicroweberPackages\Modules\Panel;
 
 use Carbon\Carbon;
-use MicroweberPackages\Modules\Panel\Http\Controllers\User\User;
-use MicroweberPackages\Modules\Panel\Models\Website;
-use MicroweberPackages\Modules\Panel\Models\WebsiteServer;
-use MicroweberPackages\Modules\Panel\Models\WebsiteServerAccountPrepared;
-use MicroweberPackages\Modules\Panel\Server\Providers\Structures\CustomerAccount;
-use MicroweberPackages\Modules\Panel\Server\Providers\Structures\ServerAccount;
+use Modules\SaasPanel\Http\Controllers\User\User;
+use Modules\SaasPanel\Models\Website;
+use Modules\SaasPanel\Models\WebsiteServer;
+use Modules\SaasPanel\Models\WebsiteServerAccountPrepared;
+use Modules\SaasPanel\Server\Providers\Structures\CustomerAccount;
+use Modules\SaasPanel\Server\Providers\Structures\ServerAccount;
 
 class PreparedWebsiteTransfer
 {

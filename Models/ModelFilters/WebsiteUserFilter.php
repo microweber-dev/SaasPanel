@@ -6,7 +6,7 @@
  * Time: 3:25 PM
  */
 
-namespace MicroweberPackages\Modules\Panel\Models\ModelFilters;
+namespace Modules\SaasPanel\Models\ModelFilters;
 
 use EloquentFilter\ModelFilter;
 use MicroweberPackages\Content\Models\ModelFilters\Traits\FilterByDateBetweenTrait;

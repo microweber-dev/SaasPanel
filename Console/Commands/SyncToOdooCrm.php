@@ -1,10 +1,10 @@
 <?php
 
-namespace MicroweberPackages\Modules\Panel\Console\Commands;
+namespace Modules\SaasPanel\Console\Commands;
 
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Auth;
-use MicroweberPackages\Modules\Panel\Models\Website;
+use Modules\SaasPanel\Models\Website;
 use MicroweberPackages\User\Models\User;
 
 //require_once(__DIR__ . '/../../resources/lib/ripcord/ripcord_client.php');
@@ -75,7 +75,7 @@ class SyncToOdooCrm extends Command
         $models = \ripcord::client("$url/xmlrpc/2/object");
 
 
-        $userRepo = new \MicroweberPackages\Modules\Panel\Repositories\PanelUserSegmentsRepository();
+        $userRepo = new \Modules\SaasPanel\Repositories\PanelUserSegmentsRepository();
      //   $getNewSubscribers = $userRepo->getNewSubscribersForTheLastDays();
         $this->info('Fetching users');
         $getNewSubscribersWithDemoStarted = $userRepo->getNewSubscribersWithDemoStartedDaysAgo(3);
@@ -212,7 +212,7 @@ class SyncToOdooCrm extends Command
 
         $categoryId = $this->getOdooCategoryId($categoryName, $models, $db, $uid, $password);
 
-        $getWebsite = \MicroweberPackages\Modules\Panel\Models\Website::where('user_id', $user->id)
+        $getWebsite = \Modules\SaasPanel\Models\Website::where('user_id', $user->id)
             ->orderBy('id', 'desc')
             ->first();
 
@@ -305,7 +305,7 @@ class SyncToOdooCrm extends Command
             $models = \ripcord::client("$url/xmlrpc/2/object");
 
 
-            $userRepo = new \MicroweberPackages\Modules\Panel\Repositories\PanelUserSegmentsRepository();
+            $userRepo = new \Modules\SaasPanel\Repositories\PanelUserSegmentsRepository();
             $getNewSubscribers = $userRepo->getNewSubscribersForTheLastDays();
             $getNewSubscribersWithDemoStarted = $userRepo->getNewSubscribersWithDemoStartedDaysAgo(3);
             // dd($getNewSubscribersWithDemoStarted);

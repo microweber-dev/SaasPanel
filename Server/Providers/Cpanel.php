@@ -1,6 +1,6 @@
 <?php
 
-namespace MicroweberPackages\Modules\Panel\Server\Providers;
+namespace Modules\SaasPanel\Server\Providers;
 
 class Cpanel extends BasicServerProvider
 {

@@ -1,15 +1,15 @@
 <?php
 
 use MicroweberPackages\Billing\Models\Stripe\SubscriptionCustomer;
-use MicroweberPackages\Modules\Panel\Models\WebsiteTemplate;
+use Modules\SaasPanel\Models\WebsiteTemplate;
 
 Route::name('user.websites.')
     ->prefix('projects')
     ->middleware([
         \MicroweberPackages\App\Http\Middleware\PageViewMiddleware::class,
-        \MicroweberPackages\Modules\Panel\Http\Middleware\UserAuth::class
+        \Modules\SaasPanel\Http\Middleware\UserAuth::class
     ])
-    ->namespace('MicroweberPackages\Modules\Panel\Http\Controllers\User')
+    ->namespace('Modules\SaasPanel\Http\Controllers\User')
     ->group(function () {
 
         Route::get('edit/{websiteId}', 'Websites@edit')->name('edit');
@@ -55,7 +55,7 @@ Route::name('user.websites.')
 
 Route::get('/projects/templates/preview/{templateId}', function ($templateId) {
 
-    $findTemplate = \MicroweberPackages\Modules\Panel\Models\WebsiteTemplate::where('id', $templateId)->first();
+    $findTemplate = \Modules\SaasPanel\Models\WebsiteTemplate::where('id', $templateId)->first();
     if ($findTemplate) {
 
 
@@ -86,7 +86,7 @@ Route::get('/projects/templates/preview/{templateId}', function ($templateId) {
 
 
 Route::name('panel.public.')
-    ->namespace('MicroweberPackages\Modules\Panel\Http\Controllers\User')
+    ->namespace('Modules\SaasPanel\Http\Controllers\User')
     ->middleware(['web'])
     ->group(function () {
 

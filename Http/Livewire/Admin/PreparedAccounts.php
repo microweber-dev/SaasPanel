@@ -1,11 +1,11 @@
 <?php
 
-namespace MicroweberPackages\Modules\Panel\Http\Livewire\Admin;
+namespace Modules\SaasPanel\Http\Livewire\Admin;
 
 use Livewire\Component;
-use MicroweberPackages\Modules\Panel\Models\Website;
-use MicroweberPackages\Modules\Panel\Models\WebsiteServer;
-use MicroweberPackages\Modules\Panel\Server\Providers\Structures\ServerAccount;
+use Modules\SaasPanel\Models\Website;
+use Modules\SaasPanel\Models\WebsiteServer;
+use Modules\SaasPanel\Server\Providers\Structures\ServerAccount;
 use MicroweberPackages\User\Models\User;
 
 class PreparedAccounts extends Websites

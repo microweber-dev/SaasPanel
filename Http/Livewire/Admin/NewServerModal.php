@@ -1,10 +1,10 @@
 <?php
 
-namespace MicroweberPackages\Modules\Panel\Http\Livewire\Admin;
+namespace Modules\SaasPanel\Http\Livewire\Admin;
 
 use LivewireUI\Modal\ModalComponent;
-use MicroweberPackages\Modules\Panel\Server\ServerManager;
-use MicroweberPackages\Modules\Panel\Models\WebsiteServer;
+use Modules\SaasPanel\Server\ServerManager;
+use Modules\SaasPanel\Models\WebsiteServer;
 
 class NewServerModal extends ModalComponent
 {

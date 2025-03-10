@@ -1,12 +1,12 @@
 <?php
 
-namespace MicroweberPackages\Modules\Panel\Http\Livewire\User;
+namespace Modules\SaasPanel\Http\Livewire\User;
 
 use Carbon\Carbon;
 use MicroweberPackages\Billing\Models\SubscriptionPlanGroup;
 use MicroweberPackages\Modules\LicenseServer\Models\License;
-use MicroweberPackages\Modules\Panel\Http\Controllers\User\User;
-use MicroweberPackages\Modules\Panel\UserDemo;
+use Modules\SaasPanel\Http\Controllers\User\User;
+use Modules\SaasPanel\UserDemo;
 
 class UserLicenses extends \Livewire\Component
 {

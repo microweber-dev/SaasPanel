@@ -1,8 +1,8 @@
 <?php
-namespace MicroweberPackages\Modules\Panel\Console\Commands;
+namespace Modules\SaasPanel\Console\Commands;
 
 use Illuminate\Console\Command;
-use MicroweberPackages\Modules\Panel\Models\WebsiteServerAccountPrepared;
+use Modules\SaasPanel\Models\WebsiteServerAccountPrepared;
 
 class PreparedServerAccountsCommand extends Command
 {
@@ -54,16 +54,16 @@ class PreparedServerAccountsCommand extends Command
                 $preparedAccountsOwner->save();
             }
 
-            $templateId = \MicroweberPackages\Modules\Panel\Models\WebsiteTemplate::first()->id;
+            $templateId = \Modules\SaasPanel\Models\WebsiteTemplate::first()->id;
 
             $name = rand(111111, 999999);
-            $checkForWebsite = \MicroweberPackages\Modules\Panel\Models\Website::where('name', $name)->first();
+            $checkForWebsite = \Modules\SaasPanel\Models\Website::where('name', $name)->first();
             if ($checkForWebsite !== null) {
                 $this->error('Website with name ' . $name . ' already exists');
                 return;
             }
 
-            $build = new \MicroweberPackages\Modules\Panel\WebsiteBuilder();
+            $build = new \Modules\SaasPanel\WebsiteBuilder();
             $build->setName($name);
             $build->setUserId($preparedAccountsOwner->id);
             $build->setTemplateId($templateId);
@@ -72,7 +72,7 @@ class PreparedServerAccountsCommand extends Command
 
             if (isset($buildStatus['success'])) {
 
-                $serverAccountPrepared = new \MicroweberPackages\Modules\Panel\Models\WebsiteServerAccountPrepared();
+                $serverAccountPrepared = new \Modules\SaasPanel\Models\WebsiteServerAccountPrepared();
                 $serverAccountPrepared->website_id = $buildStatus['website_id'];
                 $serverAccountPrepared->website_template_id = $templateId;
                 $serverAccountPrepared->website_server_id = $buildStatus['website_server_id'];
@@ -83,7 +83,7 @@ class PreparedServerAccountsCommand extends Command
 
                 sleep(3);
 
-                $findWebsite = \MicroweberPackages\Modules\Panel\Models\Website::where('id', $buildStatus['website_id'])->first();
+                $findWebsite = \Modules\SaasPanel\Models\Website::where('id', $buildStatus['website_id'])->first();
                 if ($findWebsite) {
                     $findWebsite->is_hidden = 1;
                     $findWebsite->save();

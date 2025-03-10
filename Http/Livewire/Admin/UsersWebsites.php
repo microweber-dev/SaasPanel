@@ -1,14 +1,14 @@
 <?php
 
-namespace MicroweberPackages\Modules\Panel\Http\Livewire\Admin;
+namespace Modules\SaasPanel\Http\Livewire\Admin;
 
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Password;
 use Livewire\Component;
 use Livewire\WithPagination;
 use MicroweberPackages\Export\Formats\XlsxExport;
-use MicroweberPackages\Modules\Panel\Models\Website;
-use MicroweberPackages\Modules\Panel\Models\WebsiteUser;
+use Modules\SaasPanel\Models\Website;
+use Modules\SaasPanel\Models\WebsiteUser;
 use MicroweberPackages\Order\Models\Order;
 use MicroweberPackages\User\Models\User;
 

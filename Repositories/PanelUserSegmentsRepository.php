@@ -1,6 +1,6 @@
 <?php
 
-namespace MicroweberPackages\Modules\Panel\Repositories;
+namespace Modules\SaasPanel\Repositories;
 
 use MicroweberPackages\User\Models\User;
 

@@ -2,7 +2,7 @@
 
 require_once __DIR__ . '/vendor/autoload.php';
 
-use MicroweberPackages\Modules\Panel\UserDemo;
+use Modules\SaasPanel\UserDemo;
 
 function panel_brand_name()
 {
@@ -11,7 +11,7 @@ function panel_brand_name()
 }
 function create_website_templates()
 {
-    $websiteTemplateQuery = \MicroweberPackages\Modules\Panel\Models\WebsiteTemplate::query();
+    $websiteTemplateQuery = \Modules\SaasPanel\Models\WebsiteTemplate::query();
     $websiteTemplateQuery->where('is_disabled', 0);
     $websiteTemplateQuery->orderBy('position', 'asc');
     $templates = $websiteTemplateQuery->get()->toArray();
@@ -60,7 +60,7 @@ function user_can_create_new_website()
 
         $allowed = true;
         $userFreeDemoWebsites = 1;
-        $userWebsites = \MicroweberPackages\Modules\Panel\Models\Website::where('user_id', $userId)->count();
+        $userWebsites = \Modules\SaasPanel\Models\Website::where('user_id', $userId)->count();
         if ($userWebsites >= $userFreeDemoWebsites) {
             $allowed = false;
         }
@@ -79,7 +79,7 @@ function user_can_create_new_website()
 
         $allowed = true;
         $userFreeDemoWebsites = 1;
-        $userWebsites = \MicroweberPackages\Modules\Panel\Models\Website::where('user_id', $userId)->count();
+        $userWebsites = \Modules\SaasPanel\Models\Website::where('user_id', $userId)->count();
         if ($userWebsites >= $userFreeDemoWebsites) {
             $allowed = false;
         }
@@ -108,7 +108,7 @@ function get_user_websites()
 
     $user = auth()->user();
     if ($user) {
-        $getWebsites = \MicroweberPackages\Modules\Panel\Models\Website::where('user_id', $user->id)
+        $getWebsites = \Modules\SaasPanel\Models\Website::where('user_id', $user->id)
             ->orderBy('id', 'desc')
             ->get();
         if ($getWebsites) {

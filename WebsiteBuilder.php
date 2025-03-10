@@ -3,14 +3,14 @@
 namespace MicroweberPackages\Modules\Panel;
 
 use Carbon\Carbon;
-use MicroweberPackages\Modules\Panel\Models\Website;
-use MicroweberPackages\Modules\Panel\Models\WebsiteServerAccount;
-use MicroweberPackages\Modules\Panel\Models\WebsiteServerPlan;
-use MicroweberPackages\Modules\Panel\Models\WebsiteTemplate;
-use MicroweberPackages\Modules\Panel\Server\Providers\Structures\CustomerAccount;
-use MicroweberPackages\Modules\Panel\Models\WebsiteServer;
-use MicroweberPackages\Modules\Panel\Server\Providers\Structures\ServerAccount;
-use MicroweberPackages\Modules\Panel\Server\Providers\Structures\ServerPlan;
+use Modules\SaasPanel\Models\Website;
+use Modules\SaasPanel\Models\WebsiteServerAccount;
+use Modules\SaasPanel\Models\WebsiteServerPlan;
+use Modules\SaasPanel\Models\WebsiteTemplate;
+use Modules\SaasPanel\Server\Providers\Structures\CustomerAccount;
+use Modules\SaasPanel\Models\WebsiteServer;
+use Modules\SaasPanel\Server\Providers\Structures\ServerAccount;
+use Modules\SaasPanel\Server\Providers\Structures\ServerPlan;
 use MicroweberPackages\User\Models\User;
 use PhpOffice\PhpSpreadsheet\Calculation\Web;
 

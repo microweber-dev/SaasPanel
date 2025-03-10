@@ -1,15 +1,15 @@
 <?php
 
-namespace MicroweberPackages\Modules\Panel\Models;
+namespace Modules\SaasPanel\Models;
 
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Notification;
-use MicroweberPackages\Modules\Panel\Notifications\UserWebsiteSuspendedNotification;
-use MicroweberPackages\Modules\Panel\Notifications\UserWebsiteTerminatedNotification;
-use MicroweberPackages\Modules\Panel\Notifications\UserWebsiteUnsuspendedNotification;
-use MicroweberPackages\Modules\Panel\Server\Providers\Structures\CustomerAccount;
-use MicroweberPackages\Modules\Panel\Server\Providers\Structures\ServerAccount;
+use Modules\SaasPanel\Notifications\UserWebsiteSuspendedNotification;
+use Modules\SaasPanel\Notifications\UserWebsiteTerminatedNotification;
+use Modules\SaasPanel\Notifications\UserWebsiteUnsuspendedNotification;
+use Modules\SaasPanel\Server\Providers\Structures\CustomerAccount;
+use Modules\SaasPanel\Server\Providers\Structures\ServerAccount;
 use MicroweberPackages\Notification\Models\NotificationMailLog;
 use MicroweberPackages\User\Models\User;
 
@@ -105,7 +105,7 @@ class Website extends Model
         }
         $user = auth()->user();
         $token = uniqid(rand(1111,9999)).md5(rand(1111,9999). time().rand(1111,9999));
-        $generateToken = new \MicroweberPackages\Modules\Panel\Models\WebsiteLoginToken();
+        $generateToken = new \Modules\SaasPanel\Models\WebsiteLoginToken();
         $generateToken->website_id = $this->id;
         $generateToken->user_id = $user->id;
         $generateToken->domain = $this->domain;
@@ -124,7 +124,7 @@ class Website extends Model
 
         $user = auth()->user();
 
-        $generateToken = new \MicroweberPackages\Modules\Panel\Models\WebsiteLoginToken();
+        $generateToken = new \Modules\SaasPanel\Models\WebsiteLoginToken();
         $generateToken->website_id = $this->id;
         $generateToken->user_id = $user->id;
         $generateToken->domain = $this->domain;
@@ -137,7 +137,7 @@ class Website extends Model
         $liveEditUrl = 'https://'.$this->domain.'/admin/live-edit';
 
         if (!$this->is_template_installed) {
-            $findTemplate = \MicroweberPackages\Modules\Panel\Models\WebsiteTemplate::where('id', $this->website_template_id)->first();
+            $findTemplate = \Modules\SaasPanel\Models\WebsiteTemplate::where('id', $this->website_template_id)->first();
             if ($findTemplate) {
                 $liveEditUrl = 'https://'.$this->domain.'/setup-wizard?install_template='.$findTemplate->target_dir;
             }

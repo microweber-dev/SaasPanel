@@ -1,11 +1,11 @@
 <?php
 
-namespace MicroweberPackages\Modules\Panel\Http\Livewire\Admin;
+namespace Modules\SaasPanel\Http\Livewire\Admin;
 
 use Livewire\Component;
-use MicroweberPackages\Modules\Panel\Server\ServerManager;
-use MicroweberPackages\Modules\Panel\Models\WebsiteServer;
-use MicroweberPackages\Modules\Panel\Models\WebsiteServerPlan;
+use Modules\SaasPanel\Server\ServerManager;
+use Modules\SaasPanel\Models\WebsiteServer;
+use Modules\SaasPanel\Models\WebsiteServerPlan;
 use MicroweberPackages\Option\Models\Option;
 
 class Settings extends Component

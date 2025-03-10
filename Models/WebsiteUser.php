@@ -1,10 +1,10 @@
 <?php
 
-namespace MicroweberPackages\Modules\Panel\Models;
+namespace Modules\SaasPanel\Models;
 
 use MicroweberPackages\Billing\Models\Stripe\Subscription;
 use MicroweberPackages\Billing\Models\SubscriptionManual;
-use MicroweberPackages\Modules\Panel\Models\ModelFilters\WebsiteUserFilter;
+use Modules\SaasPanel\Models\ModelFilters\WebsiteUserFilter;
 use MicroweberPackages\Order\Models\Order;
 use MicroweberPackages\User\Models\User;
 

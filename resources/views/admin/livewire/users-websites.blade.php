@@ -65,7 +65,7 @@
 
                     <td>
                         @php
-                        $findWebsites = \MicroweberPackages\Modules\Panel\Models\Website::where('user_id', $user->id)->get();
+                        $findWebsites = \Modules\SaasPanel\Models\Website::where('user_id', $user->id)->get();
                         if($findWebsites->count() > 0) {
                             foreach($findWebsites as $website) {
                                 @endphp

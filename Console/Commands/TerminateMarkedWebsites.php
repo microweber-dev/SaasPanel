@@ -1,11 +1,11 @@
 <?php
 
-namespace MicroweberPackages\Modules\Panel\Console\Commands;
+namespace Modules\SaasPanel\Console\Commands;
 
 use Carbon\Carbon;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Auth;
-use MicroweberPackages\Modules\Panel\Models\Website;
+use Modules\SaasPanel\Models\Website;
 
 class TerminateMarkedWebsites extends Command
 {

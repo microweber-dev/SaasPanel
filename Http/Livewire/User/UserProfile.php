@@ -1,14 +1,14 @@
 <?php
 
-namespace MicroweberPackages\Modules\Panel\Http\Livewire\User;
+namespace Modules\SaasPanel\Http\Livewire\User;
 
 use LivewireUI\Modal\ModalComponent;
-use MicroweberPackages\Modules\Panel\Models\Website;
-use MicroweberPackages\Modules\Panel\Models\WebsiteServerPlan;
-use MicroweberPackages\Modules\Panel\Server\Providers\Structures\ServerAccount;
-use MicroweberPackages\Modules\Panel\Server\Providers\Structures\ServerPlan;
-use MicroweberPackages\Modules\Panel\Server\ServerManager;
-use MicroweberPackages\Modules\Panel\Models\WebsiteServer;
+use Modules\SaasPanel\Models\Website;
+use Modules\SaasPanel\Models\WebsiteServerPlan;
+use Modules\SaasPanel\Server\Providers\Structures\ServerAccount;
+use Modules\SaasPanel\Server\Providers\Structures\ServerPlan;
+use Modules\SaasPanel\Server\ServerManager;
+use Modules\SaasPanel\Models\WebsiteServer;
 use MicroweberPackages\User\Models\User;
 
 class UserProfile extends ModalComponent

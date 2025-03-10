@@ -1,9 +1,9 @@
 <?php
 
-namespace MicroweberPackages\Modules\Panel\Http\Controllers\User;
+namespace Modules\SaasPanel\Http\Controllers\User;
 
 use Illuminate\Routing\Controller;
-use MicroweberPackages\Modules\Panel\Models\Website;
+use Modules\SaasPanel\Models\Website;
 
 class Websites extends Controller
 {

@@ -1,10 +1,10 @@
 <?php
 
-namespace MicroweberPackages\Modules\Panel\Http\Livewire\Admin;
+namespace Modules\SaasPanel\Http\Livewire\Admin;
 
 use LivewireUI\Modal\ModalComponent;
-use MicroweberPackages\Modules\Panel\Models\Website;
-use MicroweberPackages\Modules\Panel\Models\WebsiteUser;
+use Modules\SaasPanel\Models\Website;
+use Modules\SaasPanel\Models\WebsiteUser;
 
 class WebsiteTransferModal extends ModalComponent
 {

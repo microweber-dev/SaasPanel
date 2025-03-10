@@ -1,6 +1,6 @@
 <?php
 
-namespace MicroweberPackages\Modules\Panel\Console\Commands;
+namespace Modules\SaasPanel\Console\Commands;
 
 use Carbon\Carbon;
 use Carbon\CarbonInterval;
@@ -8,13 +8,13 @@ use Composer\Config;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Notification;
-use MicroweberPackages\Modules\Panel\Models\Website;
-use MicroweberPackages\Modules\Panel\Models\WebsiteServer;
-use MicroweberPackages\Modules\Panel\Notifications\UserDemoExpiredNotification;
-use MicroweberPackages\Modules\Panel\Notifications\UserDemoExpireLastReminderNotification;
-use MicroweberPackages\Modules\Panel\Notifications\UserDemoExpireReminderNotification;
-use MicroweberPackages\Modules\Panel\Notifications\UserDemoHowIsGoingNotification;
-use MicroweberPackages\Modules\Panel\UserDemo;
+use Modules\SaasPanel\Models\Website;
+use Modules\SaasPanel\Models\WebsiteServer;
+use Modules\SaasPanel\Notifications\UserDemoExpiredNotification;
+use Modules\SaasPanel\Notifications\UserDemoExpireLastReminderNotification;
+use Modules\SaasPanel\Notifications\UserDemoExpireReminderNotification;
+use Modules\SaasPanel\Notifications\UserDemoHowIsGoingNotification;
+use Modules\SaasPanel\UserDemo;
 use MicroweberPackages\Notification\Models\NotificationMailLog;
 use MicroweberPackages\User\Models\User;
 use MicroweberPackages\Utils\Mail\MailSender;

@@ -1,10 +1,10 @@
 <?php
 
-namespace MicroweberPackages\Modules\Panel\Server\Providers\Interfaces;
+namespace Modules\SaasPanel\Server\Providers\Interfaces;
 
-use MicroweberPackages\Modules\Panel\Server\Providers\Structures\CustomerAccount;
-use MicroweberPackages\Modules\Panel\Server\Providers\Structures\ServerAccount;
-use MicroweberPackages\Modules\Panel\Server\Providers\Structures\ServerPlan;
+use Modules\SaasPanel\Server\Providers\Structures\CustomerAccount;
+use Modules\SaasPanel\Server\Providers\Structures\ServerAccount;
+use Modules\SaasPanel\Server\Providers\Structures\ServerPlan;
 
 interface iServerProvider
 {

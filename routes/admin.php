@@ -1,12 +1,12 @@
 <?php
 
-use MicroweberPackages\Modules\Panel\Models\WebsiteServer;
-use MicroweberPackages\Modules\Panel\Server\Providers\Structures\ServerAccount;
+use Modules\SaasPanel\Models\WebsiteServer;
+use Modules\SaasPanel\Server\Providers\Structures\ServerAccount;
 
 Route::name('admin.panel.')
     ->prefix(ADMIN_PREFIX . '/panel')
-    ->middleware(['admin',\MicroweberPackages\Modules\Panel\Http\Middleware\InstallationMiddleware::class])
-    ->namespace('MicroweberPackages\Modules\Panel\Http\Controllers\Admin')
+    ->middleware(['admin',\Modules\SaasPanel\Http\Middleware\InstallationMiddleware::class])
+    ->namespace('Modules\SaasPanel\Http\Controllers\Admin')
     ->group(function () {
 
         Route::get('/install', 'InstallController@index')->name('install');

@@ -1,5 +1,5 @@
 <?php
-namespace MicroweberPackages\Modules\Panel\Server\Providers\Structures;
+namespace Modules\SaasPanel\Server\Providers\Structures;
 
 class ServerAccount {
 

@@ -1,6 +1,6 @@
 <?php
 
-namespace MicroweberPackages\Modules\Panel\Http\Controllers;
+namespace Modules\SaasPanel\Http\Controllers;
 
 use Illuminate\Support\Str;
 

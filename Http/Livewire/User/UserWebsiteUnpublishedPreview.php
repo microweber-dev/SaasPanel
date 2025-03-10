@@ -1,5 +1,5 @@
 <?php
-namespace MicroweberPackages\Modules\Panel\Http\Livewire\User;
+namespace Modules\SaasPanel\Http\Livewire\User;
 
 use LivewireUI\Modal\ModalComponent;
 
@@ -12,7 +12,7 @@ class UserWebsiteUnpublishedPreview extends ModalComponent
     public function mount($websiteId)
     {
         $this->websiteId = $websiteId;
-        $findWebsite = \MicroweberPackages\Modules\Panel\Models\Website::where('id', $websiteId)->first();
+        $findWebsite = \Modules\SaasPanel\Models\Website::where('id', $websiteId)->first();
         if ($findWebsite) {
             $this->previewUrl = $findWebsite->domain . '?hidden_preview=1';
             if (empty($findWebsite->password_preview)) {

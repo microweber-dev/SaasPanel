@@ -1,9 +1,9 @@
 <?php
 
-namespace MicroweberPackages\Modules\Panel\Console\Commands;
+namespace Modules\SaasPanel\Console\Commands;
 
 use Illuminate\Console\Command;
-use MicroweberPackages\Modules\Panel\Models\Website;
+use Modules\SaasPanel\Models\Website;
 
 class   TakeWebsitesScreenshots extends Command
 {

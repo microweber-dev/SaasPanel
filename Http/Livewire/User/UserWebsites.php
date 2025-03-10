@@ -1,9 +1,9 @@
 <?php
-namespace MicroweberPackages\Modules\Panel\Http\Livewire\User;
+namespace Modules\SaasPanel\Http\Livewire\User;
 
 use Carbon\Carbon;
-use MicroweberPackages\Modules\Panel\Http\Controllers\User\User;
-use MicroweberPackages\Modules\Panel\UserDemo;
+use Modules\SaasPanel\Http\Controllers\User\User;
+use Modules\SaasPanel\UserDemo;
 use function Laravel\Prompts\error;
 
 class UserWebsites extends \Livewire\Component
@@ -23,7 +23,7 @@ class UserWebsites extends \Livewire\Component
     public function unpublishWebsite($websiteId)
     {
         $user = auth()->user();
-        $findWebsite = \MicroweberPackages\Modules\Panel\Models\Website::where('user_id', $user->id)
+        $findWebsite = \Modules\SaasPanel\Models\Website::where('user_id', $user->id)
             ->where('id', $websiteId)
             ->first();
         if ($findWebsite) {
@@ -35,7 +35,7 @@ class UserWebsites extends \Livewire\Component
     public function publishWebsite($websiteId)
     {
         $user = auth()->user();
-        $findWebsite = \MicroweberPackages\Modules\Panel\Models\Website::where('user_id', $user->id)
+        $findWebsite = \Modules\SaasPanel\Models\Website::where('user_id', $user->id)
             ->where('id', $websiteId)
             ->first();
         if ($findWebsite) {
@@ -55,7 +55,7 @@ class UserWebsites extends \Livewire\Component
         $demoStatus = UserDemo::get($user->id);
         $activeSubscription = getUserActiveSubscriptionPlanBySKU(user_id(), 'hosting');
 
-        $getWebsites = \MicroweberPackages\Modules\Panel\Models\Website::where('user_id', $user->id)
+        $getWebsites = \Modules\SaasPanel\Models\Website::where('user_id', $user->id)
             ->orderBy('id', 'desc')
             ->get();
 

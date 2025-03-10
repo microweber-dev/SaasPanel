@@ -1,6 +1,6 @@
 <?php
 
-namespace MicroweberPackages\Modules\Panel\Models;
+namespace Modules\SaasPanel\Models;
 
 use Illuminate\Database\Eloquent\Model;
 

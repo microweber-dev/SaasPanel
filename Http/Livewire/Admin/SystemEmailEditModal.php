@@ -1,10 +1,10 @@
 <?php
 
-namespace MicroweberPackages\Modules\Panel\Http\Livewire\Admin;
+namespace Modules\SaasPanel\Http\Livewire\Admin;
 
 use LivewireUI\Modal\ModalComponent;
-use MicroweberPackages\Modules\Panel\Server\ServerManager;
-use MicroweberPackages\Modules\Panel\Models\WebsiteServer;
+use Modules\SaasPanel\Server\ServerManager;
+use Modules\SaasPanel\Models\WebsiteServer;
 use MicroweberPackages\Notification\Models\MailTemplate;
 
 class SystemEmailEditModal extends ModalComponent
@@ -34,7 +34,7 @@ class SystemEmailEditModal extends ModalComponent
 
     public function resetToDefault()
     {
-        $instanceOfNotification = app()->make('MicroweberPackages\Modules\Panel\Notifications\\' . $this->className);
+        $instanceOfNotification = app()->make('Modules\SaasPanel\Notifications\\' . $this->className);
         MailTemplate::where('type', $this->className)->delete();
 
         if (method_exists($instanceOfNotification, 'contentToArray')) {
@@ -75,7 +75,7 @@ class SystemEmailEditModal extends ModalComponent
 
     public function render()
     {
-        $instanceOfNotification = app()->make('MicroweberPackages\Modules\Panel\Notifications\\' . $this->className);
+        $instanceOfNotification = app()->make('Modules\SaasPanel\Notifications\\' . $this->className);
         $contentToArray = $instanceOfNotification->contentToArray();
         $variables = [];
         if (isset($contentToArray['variables'])) {

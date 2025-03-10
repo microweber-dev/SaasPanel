@@ -1,11 +1,11 @@
 <?php
 
-namespace MicroweberPackages\Modules\Panel\Server;
+namespace Modules\SaasPanel\Server;
 
-use MicroweberPackages\Modules\Panel\Server\Providers\Cpanel;
-use MicroweberPackages\Modules\Panel\Server\Providers\Phyre;
-use MicroweberPackages\Modules\Panel\Server\Providers\Plesk;
-use MicroweberPackages\Modules\Panel\Server\Providers\Whmcs;
+use Modules\SaasPanel\Server\Providers\Cpanel;
+use Modules\SaasPanel\Server\Providers\Phyre;
+use Modules\SaasPanel\Server\Providers\Plesk;
+use Modules\SaasPanel\Server\Providers\Whmcs;
 
 /**
  * Class HostingManager

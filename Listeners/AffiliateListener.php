@@ -1,9 +1,9 @@
 <?php
-namespace MicroweberPackages\Modules\Panel\Listeners;
+namespace Modules\SaasPanel\Listeners;
 
 use Illuminate\Support\Facades\Notification;
 
-use MicroweberPackages\Modules\Panel\Models\AffiliateLog;
+use Modules\SaasPanel\Models\AffiliateLog;
 use MicroweberPackages\Option\Facades\Option;
 use MicroweberPackages\User\Models\User;
 use MicroweberPackages\User\Notifications\NewRegistration;

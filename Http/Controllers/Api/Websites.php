@@ -1,12 +1,12 @@
 <?php
-namespace MicroweberPackages\Modules\Panel\Http\Controllers\Api;
+namespace Modules\SaasPanel\Http\Controllers\Api;
 
 use Illuminate\Routing\Controller;
-use MicroweberPackages\Modules\Panel\Http\Controllers\User\User;
-use MicroweberPackages\Modules\Panel\Models\Website;
-use MicroweberPackages\Modules\Panel\Models\WebsiteLoginToken;
+use Modules\SaasPanel\Http\Controllers\User\User;
+use Modules\SaasPanel\Models\Website;
+use Modules\SaasPanel\Models\WebsiteLoginToken;
 use Illuminate\Support\Facades\RateLimiter;
-use MicroweberPackages\Modules\Panel\UserDemo;
+use Modules\SaasPanel\UserDemo;
 
 
 class Websites extends Controller

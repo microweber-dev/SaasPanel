@@ -1,10 +1,10 @@
 <?php
 
-namespace MicroweberPackages\Modules\Panel\Console\Commands;
+namespace Modules\SaasPanel\Console\Commands;
 
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Auth;
-use MicroweberPackages\Modules\Panel\Models\Website;
+use Modules\SaasPanel\Models\Website;
 
 class FixSSLForCustomWebsites extends Command
 {
@@ -44,7 +44,7 @@ class FixSSLForCustomWebsites extends Command
         if ($findWebsites) {
             foreach ($findWebsites as $website) {
                 $this->info('Fixing SSL for website: ' . $website->domain);
-                $action = new \MicroweberPackages\Modules\Panel\Actions\FixSSLForWebsite();
+                $action = new \Modules\SaasPanel\Actions\FixSSLForWebsite();
 
                 $secureStatus =  $action->runSslFix($website->id);
                 if($secureStatus){

@@ -1,9 +1,9 @@
 <?php
-namespace MicroweberPackages\Modules\Panel\Http\Controllers\User;
+namespace Modules\SaasPanel\Http\Controllers\User;
 
 use Illuminate\Routing\Controller;
 use MicroweberPackages\App\Http\RequestRoute;
-use MicroweberPackages\Modules\Panel\Models\Website;
+use Modules\SaasPanel\Models\Website;
 
 class AuthController extends Controller
 {

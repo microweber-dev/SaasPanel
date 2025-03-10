@@ -1,6 +1,6 @@
 <?php
 
-namespace MicroweberPackages\Modules\Panel\Http\Middleware;
+namespace Modules\SaasPanel\Http\Middleware;
 
 use Illuminate\Auth\Middleware\Authenticate as Middleware;
 

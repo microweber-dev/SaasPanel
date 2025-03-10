@@ -1,9 +1,9 @@
 <?php
-namespace MicroweberPackages\Modules\Panel\Http\Livewire\User;
+namespace Modules\SaasPanel\Http\Livewire\User;
 
 use Carbon\Carbon;
-use MicroweberPackages\Modules\Panel\Http\Controllers\User\User;
-use MicroweberPackages\Modules\Panel\UserDemo;
+use Modules\SaasPanel\Http\Controllers\User\User;
+use Modules\SaasPanel\UserDemo;
 
 class UserPlans extends \Livewire\Component
 {

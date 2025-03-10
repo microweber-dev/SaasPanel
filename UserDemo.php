@@ -4,7 +4,7 @@ namespace MicroweberPackages\Modules\Panel;
 
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Notification;
-use MicroweberPackages\Modules\Panel\Notifications\UserDemoExpiredNotification;
+use Modules\SaasPanel\Notifications\UserDemoExpiredNotification;
 use MicroweberPackages\Notification\Models\NotificationMailLog;
 use MicroweberPackages\User\Models\User;
 

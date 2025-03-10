@@ -3,8 +3,8 @@
 namespace MicroweberPackages\Modules\Panel;
 
 use MicroweberPackages\ComposerClient\Client;
-use MicroweberPackages\Modules\Panel\Models\WebsiteServer;
-use MicroweberPackages\Modules\Panel\Models\WebsiteTemplate;
+use Modules\SaasPanel\Models\WebsiteServer;
+use Modules\SaasPanel\Models\WebsiteTemplate;
 
 class WebsiteTemplates
 {

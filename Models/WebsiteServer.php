@@ -1,10 +1,10 @@
 <?php
 
-namespace MicroweberPackages\Modules\Panel\Models;
+namespace Modules\SaasPanel\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasOne;
-use MicroweberPackages\Modules\Panel\Server\ServerManager;
+use Modules\SaasPanel\Server\ServerManager;
 
 class WebsiteServer extends Model
 {

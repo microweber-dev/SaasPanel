@@ -1,8 +1,8 @@
 <?php
 
-namespace MicroweberPackages\Modules\Panel\Http\Livewire\User;
+namespace Modules\SaasPanel\Http\Livewire\User;
 
-use MicroweberPackages\Modules\Panel\Models\WebsiteTemplate;
+use Modules\SaasPanel\Models\WebsiteTemplate;
 
 class UserWebsiteTemplates extends \Livewire\Component
 {
@@ -37,7 +37,7 @@ class UserWebsiteTemplates extends \Livewire\Component
 
         $this->selectedTemplateId = $templateId;
 
-        $website = \MicroweberPackages\Modules\Panel\Models\Website::find($this->websiteId);
+        $website = \Modules\SaasPanel\Models\Website::find($this->websiteId);
         if ($website) {
 
             $website->website_template_id = $templateId;

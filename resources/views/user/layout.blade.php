@@ -138,7 +138,7 @@
 
 @php
     $user = auth()->user();
-    $demoStatus = \MicroweberPackages\Modules\Panel\UserDemo::get($user->id);
+    $demoStatus = \Modules\SaasPanel\UserDemo::get($user->id);
     $activeSubscription = getUserActiveSubscriptionPlanBySKU(user_id(), 'hosting');
 @endphp
 

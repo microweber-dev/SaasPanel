@@ -1,10 +1,10 @@
 <?php
 
-namespace MicroweberPackages\Modules\Panel\Http\Livewire\Admin;
+namespace Modules\SaasPanel\Http\Livewire\Admin;
 
 use Livewire\Component;
-use MicroweberPackages\Modules\Panel\Models\Website;
-use MicroweberPackages\Modules\Panel\Models\WebsiteServer;
+use Modules\SaasPanel\Models\Website;
+use Modules\SaasPanel\Models\WebsiteServer;
 
 class Servers extends Component
 {

@@ -1,9 +1,9 @@
 <?php
 
-namespace MicroweberPackages\Modules\Panel\Actions;
+namespace Modules\SaasPanel\Actions;
 
-use MicroweberPackages\Modules\Panel\Models\Website;
-use MicroweberPackages\Modules\Panel\Server\Providers\Structures\ServerAccount;
+use Modules\SaasPanel\Models\Website;
+use Modules\SaasPanel\Server\Providers\Structures\ServerAccount;
 use MicroweberPackages\User\Models\User;
 class FixSSLForWebsite
 {

@@ -1,5 +1,5 @@
 <?php
-namespace MicroweberPackages\Modules\Panel\Http\Livewire\User;
+namespace Modules\SaasPanel\Http\Livewire\User;
 
 class UserPlansInformative extends \Livewire\Component
 {

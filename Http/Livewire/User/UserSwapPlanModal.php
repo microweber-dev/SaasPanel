@@ -1,6 +1,6 @@
 <?php
 
-namespace MicroweberPackages\Modules\Panel\Http\Livewire\User;
+namespace Modules\SaasPanel\Http\Livewire\User;
 
 use LivewireUI\Modal\ModalComponent;
 use MicroweberPackages\Billing\Models\SubscriptionPlan;

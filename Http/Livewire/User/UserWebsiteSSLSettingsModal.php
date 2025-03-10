@@ -1,10 +1,10 @@
 <?php
 
-namespace MicroweberPackages\Modules\Panel\Http\Livewire\User;
+namespace Modules\SaasPanel\Http\Livewire\User;
 
 use LivewireUI\Modal\ModalComponent;
-use MicroweberPackages\Modules\Panel\Models\Website;
-use MicroweberPackages\Modules\Panel\Server\Providers\Structures\ServerAccount;
+use Modules\SaasPanel\Models\Website;
+use Modules\SaasPanel\Server\Providers\Structures\ServerAccount;
 use MicroweberPackages\User\Models\User;
 use Spatie\SslCertificate\SslCertificate;
 
@@ -22,7 +22,7 @@ class UserWebsiteSSLSettingsModal extends ModalComponent
     public function runSslFix()
     {
 
-        $action = new \MicroweberPackages\Modules\Panel\Actions\FixSSLForWebsite();
+        $action = new \Modules\SaasPanel\Actions\FixSSLForWebsite();
 
         $secureStatus =  $action->runSslFix($this->websiteId);
         if($secureStatus){

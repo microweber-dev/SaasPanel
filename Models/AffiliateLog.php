@@ -1,5 +1,5 @@
 <?php
-namespace MicroweberPackages\Modules\Panel\Models;
+namespace Modules\SaasPanel\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use MicroweberPackages\Billing\Models\Stripe\SubscriptionCustomer;

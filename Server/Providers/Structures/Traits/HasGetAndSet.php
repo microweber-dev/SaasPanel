@@ -1,6 +1,6 @@
 <?php
 
-namespace MicroweberPackages\Modules\Panel\Server\Providers\Structures\Traits;
+namespace Modules\SaasPanel\Server\Providers\Structures\Traits;
 
 trait hasGetAndSet
 {

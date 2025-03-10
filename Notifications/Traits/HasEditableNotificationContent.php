@@ -1,6 +1,6 @@
 <?php
 
-namespace MicroweberPackages\Modules\Panel\Notifications\Traits;
+namespace Modules\SaasPanel\Notifications\Traits;
 
 use Illuminate\Notifications\Messages\MailMessage;
 use MicroweberPackages\Notification\Models\MailTemplate;

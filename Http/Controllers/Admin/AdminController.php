@@ -1,12 +1,12 @@
 <?php
-namespace MicroweberPackages\Modules\Panel\Http\Controllers\Admin;
+namespace Modules\SaasPanel\Http\Controllers\Admin;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
-use MicroweberPackages\Modules\Panel\Models\SystemEmail;
-use MicroweberPackages\Modules\Panel\Models\Website;
-use MicroweberPackages\Modules\Panel\Models\WebsiteServer;
-use MicroweberPackages\Modules\Panel\Models\WebsiteTemplate;
+use Modules\SaasPanel\Models\SystemEmail;
+use Modules\SaasPanel\Models\Website;
+use Modules\SaasPanel\Models\WebsiteServer;
+use Modules\SaasPanel\Models\WebsiteTemplate;
 use MicroweberPackages\Notification\Models\MailTemplate;
 use MicroweberPackages\Notification\Models\NotificationMailLog;
 use MicroweberPackages\Order\Models\Order;
@@ -185,7 +185,7 @@ if($findPreparedAccountsUser) {
 
         $user = User::first();
 
-        $instanceOfNotification = app('MicroweberPackages\Modules\Panel\Notifications\\' . $find->type);
+        $instanceOfNotification = app('Modules\SaasPanel\Notifications\\' . $find->type);
         $instanceOfNotification->notificationData = [
             'first_name' => 'Jhon',
             'last_name' => 'Doe',

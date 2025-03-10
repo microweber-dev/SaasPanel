@@ -1,5 +1,5 @@
 <?php
-namespace MicroweberPackages\Modules\Panel\Http\Livewire\Auth;
+namespace Modules\SaasPanel\Http\Livewire\Auth;
 
 use Livewire\Component;
 use MicroweberPackages\App\Http\RequestRoute;

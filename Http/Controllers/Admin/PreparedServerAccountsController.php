@@ -1,5 +1,5 @@
 <?php
-namespace MicroweberPackages\Modules\Panel\Http\Controllers\Admin;
+namespace Modules\SaasPanel\Http\Controllers\Admin;
 
 use Illuminate\Http\Request;
 

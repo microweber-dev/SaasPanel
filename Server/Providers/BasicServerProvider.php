@@ -1,11 +1,11 @@
 <?php
 
-namespace MicroweberPackages\Modules\Panel\Server\Providers;
+namespace Modules\SaasPanel\Server\Providers;
 
-use MicroweberPackages\Modules\Panel\Server\Providers\Interfaces\iServerProvider;
-use MicroweberPackages\Modules\Panel\Server\Providers\Structures\CustomerAccount;
-use MicroweberPackages\Modules\Panel\Server\Providers\Structures\ServerAccount;
-use MicroweberPackages\Modules\Panel\Server\Providers\Structures\ServerPlan;
+use Modules\SaasPanel\Server\Providers\Interfaces\iServerProvider;
+use Modules\SaasPanel\Server\Providers\Structures\CustomerAccount;
+use Modules\SaasPanel\Server\Providers\Structures\ServerAccount;
+use Modules\SaasPanel\Server\Providers\Structures\ServerPlan;
 
 class BasicServerProvider implements iServerProvider
 {

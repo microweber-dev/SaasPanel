@@ -1,5 +1,5 @@
 <?php
-namespace MicroweberPackages\Modules\Panel\Http\Middleware;
+namespace Modules\SaasPanel\Http\Middleware;
 
 use Closure;
 use Illuminate\Support\Facades\Schema;
