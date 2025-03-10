@@ -1,0 +1,30 @@
+{
+    "name": "modules/saaspanel",
+    "description": "",
+    "authors": [
+        {
+            "name": "Microweber Team",
+            "email": "info@microweber.com"
+        }
+    ],
+    "extra": {
+        "laravel": {
+            "providers": [],
+            "aliases": {
+
+            }
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "Modules\\SaasPanel\\": "",
+            "Modules\\SaasPanel\\Database\\Factories\\": "database/factories/",
+            "Modules\\SaasPanel\\Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\SaasPanel\\Tests\\": "Tests/"
+        }
+    }
+}

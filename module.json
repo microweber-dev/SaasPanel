@@ -1,0 +1,11 @@
+{
+    "name": "SaasPanel",
+    "alias": "saaspanel",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\SaasPanel\\Providers\\SaasPanelServiceProvider"
+    ],
+    "files": []
+}
