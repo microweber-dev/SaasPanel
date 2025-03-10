@@ -1,19 +1,17 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use Modules\SaasPanel\Http\Controllers\SaasPanelController;
+Route::name('api.websites.')
+    ->prefix('api/websites')
+    // ->middleware(['web'])
+    ->namespace('MicroweberPackages\Modules\Panel\Http\Controllers\Api')
+    ->group(function () {
+        Route::get('package-manager/urls', function() {
+            return [
+                get_option('package_manager_url', 'panel')
+            ];
+        });
+        Route::get('website-info', 'Websites@websiteInfo')->name('website-info');
+        Route::get('verify-login-token', 'Websites@verifyLoginToken')->name('verify-login-token');
+        Route::post('validate-password-preview', 'Websites@validatePasswordPreview')->name('validate-password-preview');
 
-/*
- *--------------------------------------------------------------------------
- * API Routes
- *--------------------------------------------------------------------------
- *
- * Here is where you can register API routes for your application. These
- * routes are loaded by the RouteServiceProvider within a group which
- * is assigned the "api" middleware group. Enjoy building your API!
- *
-*/
-
-//Route::middleware(['auth:sanctum'])->prefix('v1')->group(function () {
-//    Route::apiResource('saaspanel', SaasPanelController::class)->names('saaspanel');
-//});
+    });
