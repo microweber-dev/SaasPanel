@@ -35,7 +35,7 @@ class WebsiteChangeDomainModal extends ModalComponent
                     'title' => 'Error',
                     'message' => 'Please enter a sub domain name'
                 ]);
-                return;
+                return; 
             }
             $this->subDomainName = strtolower(trim($this->subDomainName));
             $this->subDomainName = str_replace(' ', '', $this->subDomainName);

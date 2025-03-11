@@ -6,12 +6,23 @@ use Modules\SaasPanel\Filament\Resources\WebsiteServerResource\Pages;
 use Modules\SaasPanel\Filament\Resources\WebsiteServerResource\RelationManagers;
 use Filament\Forms;
 use Filament\Forms\Form;
+use Filament\Forms\Get;
+use Filament\Forms\Components\Actions;
+use Filament\Forms\Components\Section;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Actions\EditAction;
+use Filament\Tables\Actions\BulkActionGroup;
+use Filament\Tables\Actions\DeleteBulkAction;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Modules\SaasPanel\Models\WebsiteServer;
+use Filament\Notifications\Notification;
+use Modules\SaasPanel\Server\ServerManager;
 
 class WebsiteServerResource extends Resource
 {
@@ -60,6 +71,48 @@ class WebsiteServerResource extends Resource
                             ->label('Password')
                             ->password()
                             ->required(),
+
+                        Forms\Components\Actions::make([
+                            Forms\Components\Actions\Action::make('testConnection')
+                                ->label('Test Connection')
+                                ->action(function (Forms\Get $get) {
+                                    $type = $get('type');
+                                    $settings = $get('settings');
+
+                                    if (!isset($settings['endpoint'])) {
+                                        throw new \Exception('Endpoint missing');
+                                    }
+
+                                    if (!isset($settings['username'])) {
+                                        throw new \Exception('Username missing');
+                                    }
+
+                                    if (!isset($settings['password'])) {
+                                        throw new \Exception('Password missing');
+                                    }
+
+                                    $hm = new ServerManager(); 
+                                    $hm->setProvider($type);
+                                    $hm->setEndpoint($settings['endpoint']);
+                                    $hm->setUsername($settings['username']);
+                                    $hm->setPassword($settings['password']);
+
+                                    $test = $hm->testConnection();
+
+                                    if ($test) {
+                                        Notification::make()
+                                            ->title('Connected!')
+                                            ->success()
+                                            ->send();
+                                    } else {
+                                        Notification::make()
+                                            ->title('Can\'t connect!')
+                                            ->danger()
+                                            ->send();
+                                    }
+                                })
+                                ->visible(fn (Forms\Get $get): bool => in_array($get('type'), ['phyre', 'whmcs', 'plesk', 'cpanel']))
+                        ])
                     ])
                     ->visible(fn (Forms\Get $get): bool => in_array($get('type'), ['phyre', 'whmcs', 'plesk', 'cpanel']))
                     ->columns(2),
@@ -111,8 +164,8 @@ class WebsiteServerResource extends Resource
     {
         return [
             'index' => Pages\ListWebsiteServers::route('/'),
-//            'create' => Pages\CreateWebsiteServer::route('/create'),
-//            'edit' => Pages\EditWebsiteServer::route('/{record}/edit'),
+            'create' => Pages\CreateWebsiteServer::route('/create'),
+            'edit' => Pages\EditWebsiteServer::route('/{record}/edit'),
         ];
     }
 }
