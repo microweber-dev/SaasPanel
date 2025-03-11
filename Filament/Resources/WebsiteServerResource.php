@@ -91,7 +91,7 @@ class WebsiteServerResource extends Resource
                                         throw new \Exception('Password missing');
                                     }
 
-                                    $hm = new ServerManager(); 
+                                    $hm = new ServerManager();
                                     $hm->setProvider($type);
                                     $hm->setEndpoint($settings['endpoint']);
                                     $hm->setUsername($settings['username']);
@@ -125,6 +125,11 @@ class WebsiteServerResource extends Resource
             ->columns([
                 Tables\Columns\TextColumn::make('name')
                     ->label('Name')
+                    ->searchable()
+                    ->sortable(),
+
+                Tables\Columns\TextColumn::make('ipAddress')
+                    ->label('IP Address')
                     ->searchable()
                     ->sortable(),
 

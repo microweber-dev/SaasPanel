@@ -43,4 +43,12 @@ class WebsiteServer extends Model
 
         parent::delete();
     }
+
+    public function getIpAddressAttribute()
+    {
+        if (isset($this->settings['ipAddress'])) {
+            return $this->settings['ipAddress'];
+        }
+        return null;
+    }
 }
