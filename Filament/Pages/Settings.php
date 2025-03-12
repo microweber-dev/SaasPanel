@@ -215,30 +215,44 @@ class Settings extends Page implements HasForms
             return;
         }
 
-        $server = WebsiteServer::find($this->data['default_website_server_id']);
-        if (!$server) {
-            return;
+        try {
+            $server = WebsiteServer::find($this->data['default_website_server_id']);
+            if (!$server) {
+                Notification::make()
+                    ->danger()
+                    ->title('Error')
+                    ->body('Server not found.')
+                    ->send(); 
+                return;
+            }
+
+            $serverPlans = $server->serverManager()->getServerPlans();
+
+            foreach ($serverPlans as $plan) {
+                WebsiteServerPlan::updateOrCreate(
+                    [
+                        'website_server_id' => $server->id,
+                        'external_id' => $plan->getExternalId()
+                    ],
+                    [
+                        'name' => $plan->getName(),
+                        'description' => $plan->getDescription()
+                    ]
+                );
+            }
+
+            Notification::make()
+                ->success()
+                ->title('Server plans refreshed successfully.')
+                ->send();
+
+        } catch (\Exception $e) {
+            Notification::make()
+                ->danger()
+                ->title('Error refreshing server plans')
+                ->body($e->getMessage())
+                ->send();
         }
-
-        $serverPlans = $server->serverManager()->getServerPlans();
-
-        foreach ($serverPlans as $plan) {
-            WebsiteServerPlan::updateOrCreate(
-                [
-                    'website_server_id' => $server->id,
-                    'external_id' => $plan->getExternalId()
-                ],
-                [
-                    'name' => $plan->getName(),
-                    'description' => $plan->getDescription()
-                ]
-            );
-        }
-
-        Notification::make()
-            ->success()
-            ->title('Server plans refreshed successfully.')
-            ->send();
     }
 
     protected function saveField(string $key, $value): void
@@ -249,5 +263,5 @@ class Settings extends Page implements HasForms
             ->success()
             ->title('Settings saved successfully.')
             ->send();
-    } 
+    }
 }
