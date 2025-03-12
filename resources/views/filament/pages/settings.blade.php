@@ -1,12 +1,8 @@
 <x-filament-panels::page>
 
     <div>
-        <form wire:submit="create">
+        <form>
             {{ $this->form }}
-
-            <button type="submit">
-                Submit
-            </button>
         </form>
 
         <x-filament-actions::modals />

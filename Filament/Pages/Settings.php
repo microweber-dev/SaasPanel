@@ -12,6 +12,7 @@ use Filament\Forms\Form;
 use Filament\Pages\Page;
 use Filament\Notifications\Notification;
 use Illuminate\Support\Facades\DB;
+use MicroweberPackages\Option\Models\Option;
 use Modules\SaasPanel\Models\WebsiteServer;
 use Modules\SaasPanel\Models\WebsiteServerPlan;
 use Illuminate\Support\Str;
@@ -30,13 +31,13 @@ class Settings extends Page implements HasForms
 
     public function mount(): void
     {
-
+        $this->data = $this->getFormDefaults();
     }
 
     public function form(Form $form): Form
     {
         return $form
-            ->fill($this->getFormDefaults())
+            ->statePath('data')
             ->schema([
                 Section::make('Server Settings')
                     ->schema([
@@ -132,7 +133,7 @@ class Settings extends Page implements HasForms
 
     public function getFormDefaults(): array
     {
-        $settings = DB::table('options')
+        $settings = Option::query()
             ->where('option_group', 'panel')
             ->pluck('option_value', 'option_key')
             ->toArray();
