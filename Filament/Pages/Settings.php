@@ -234,6 +234,11 @@ class Settings extends Page implements HasForms
                 ]
             );
         }
+
+        Notification::make()
+            ->success()
+            ->title('Server plans refreshed successfully.')
+            ->send();
     }
 
     protected function saveField(string $key, $value): void
@@ -244,5 +249,5 @@ class Settings extends Page implements HasForms
             ->success()
             ->title('Settings saved successfully.')
             ->send();
-    }
+    } 
 }
