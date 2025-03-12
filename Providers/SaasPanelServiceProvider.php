@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Route;
 use MicroweberPackages\LaravelModules\Providers\BaseModuleServiceProvider;
 use MicroweberPackages\Filament\Facades\FilamentRegistry;
 use MicroweberPackages\Microweber\Facades\Microweber;
+use Modules\SaasPanel\Filament\Pages\Settings;
 use Modules\SaasPanel\Filament\Resources\WebsiteServerResource;
 
 
@@ -39,6 +40,7 @@ class SaasPanelServiceProvider extends BaseModuleServiceProvider
 
 
         // Register filament page for Microweber module settings
+         FilamentRegistry::registerPage(Settings::class);
          FilamentRegistry::registerResource(WebsiteServerResource::class);
 
     }
