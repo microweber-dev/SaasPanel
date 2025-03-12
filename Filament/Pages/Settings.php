@@ -21,11 +21,13 @@ class Settings extends Page implements HasForms
 {
     use InteractsWithForms;
 
-    protected static ?string $navigationGroup = 'SaaS';
+    protected static ?string $navigationGroup = 'SaaS Panel';
 
     protected static string $view = 'modules.saaspanel::filament.pages.settings';
 
     protected static ?string $slug = 'saas-panel-settings';
+
+    protected static ?int $navigationSort = 6;
 
     public ?array $data = [];
 
@@ -38,6 +40,7 @@ class Settings extends Page implements HasForms
     {
         return $form
             ->statePath('data')
+            ->live(onBlur: true)
             ->schema([
                 Section::make('Server Settings')
                     ->schema([
@@ -46,12 +49,17 @@ class Settings extends Page implements HasForms
                             ->options(WebsiteServer::query()->pluck('name', 'id'))
                             ->placeholder('Select server')
                             ->live()
-                            ->afterStateUpdated(fn () => $this->refreshWebsiteServerPlans()),
+                            ->afterStateUpdated(function($state) {
+                                $this->refreshWebsiteServerPlans();
+                                $this->saveField('default_website_server_id', $state);
+                            }),
 
                         Select::make('default_website_server_plan_id')
                             ->label('Default Server Plan')
                             ->options(fn () => $this->getServerPlans())
                             ->visible(fn (callable $get) => Str::length($get('default_website_server_id')) > 0)
+                            ->live()
+                            ->afterStateUpdated(fn($state) => $this->saveField('default_website_server_plan_id', $state))
                     ]),
 
                 Section::make('Domain Settings')
@@ -59,74 +67,106 @@ class Settings extends Page implements HasForms
                         TextInput::make('website_free_sub_domains')
                             ->label('Website Free Domains')
                             ->helperText('Domains must be separated with comma. (.yoursite.com, .mysite.com)')
+                            ->live(onBlur: true)
+                            ->afterStateUpdated(fn($state) => $this->saveField('website_free_sub_domains', $state)),
                     ]),
 
                 Section::make('Brand Settings')
                     ->schema([
                         TextInput::make('brand_name')
                             ->label('Brand Name')
-                            ->helperText('Your brand name'),
+                            ->helperText('Your brand name')
+                            ->live(onBlur: true)
+                            ->afterStateUpdated(fn($state) => $this->saveField('brand_name', $state)),
 
                         TextInput::make('cname_dns')
                             ->label('CNAME DNS')
-                            ->helperText('Your CNAME DNS (e.g. sites.microweberdns.com)'),
+                            ->helperText('Your CNAME DNS (e.g. sites.microweberdns.com)')
+                            ->live(onBlur: true)
+                            ->afterStateUpdated(fn($state) => $this->saveField('cname_dns', $state)),
 
                         TextInput::make('support_url')
                             ->label('Support URL')
-                            ->helperText('Your support URL (e.g. https://yourdomain.com/support)'),
+                            ->helperText('Your support URL (e.g. https://yourdomain.com/support)')
+                            ->live(onBlur: true)
+                            ->afterStateUpdated(fn($state) => $this->saveField('support_url', $state)),
 
                         TextInput::make('support_email')
                             ->label('Support Email')
-                            ->helperText('Your support email (e.g. info@support.com)'),
+                            ->helperText('Your support email (e.g. info@support.com)')
+                            ->live(onBlur: true)
+                            ->afterStateUpdated(fn($state) => $this->saveField('support_email', $state)),
 
                         TextInput::make('package_manager_url')
                             ->label('Package Manager URL')
                             ->helperText('Your package manager URL (e.g. https://yourdomain.com/package-manager)')
+                            ->live(onBlur: true)
+                            ->afterStateUpdated(fn($state) => $this->saveField('package_manager_url', $state))
                     ]),
 
                 Section::make('Script Injection')
                     ->schema([
                         Textarea::make('inject_script_user_website_admin_panel')
                             ->label('Inject Scripts in User Website (Admin Panel)')
-                            ->helperText('You can include analytics or other scripts in user website admin panel'),
+                            ->helperText('You can include analytics or other scripts in user website admin panel')
+                            ->live(onBlur: true)
+                            ->afterStateUpdated(fn($state) => $this->saveField('inject_script_user_website_admin_panel', $state)),
 
                         Textarea::make('inject_script_user_website_live_edit')
                             ->label('Inject Scripts in User Website (LiveEdit)')
-                            ->helperText('You can include analytics or other scripts in user website live edit'),
+                            ->helperText('You can include analytics or other scripts in user website live edit')
+                            ->live(onBlur: true)
+                            ->afterStateUpdated(fn($state) => $this->saveField('inject_script_user_website_live_edit', $state)),
 
                         Textarea::make('inject_script_user_website_frontend')
                             ->label('Inject Scripts in User Website (Frontend)')
-                            ->helperText('You can include analytics or other scripts in user website frontend'),
+                            ->helperText('You can include analytics or other scripts in user website frontend')
+                            ->live(onBlur: true)
+                            ->afterStateUpdated(fn($state) => $this->saveField('inject_script_user_website_frontend', $state)),
 
                         Textarea::make('inject_script_user_website_frontend_logged')
                             ->label('Inject Scripts in User Website (Frontend When Logged)')
-                            ->helperText('You can include analytics or other scripts in user frontend when logged'),
+                            ->helperText('You can include analytics or other scripts in user frontend when logged')
+                            ->live(onBlur: true)
+                            ->afterStateUpdated(fn($state) => $this->saveField('inject_script_user_website_frontend_logged', $state)),
 
                         Textarea::make('inject_script_external_ads_user_website_frontend')
                             ->label('Inject Scripts External Ads in User Website')
                             ->helperText('You can include analytics or other scripts in user frontend')
+                            ->live(onBlur: true)
+                            ->afterStateUpdated(fn($state) => $this->saveField('inject_script_external_ads_user_website_frontend', $state))
                     ]),
 
                 Section::make('Odoo CRM Settings')
                     ->schema([
                         TextInput::make('odoo_crm_url')
-                            ->label('Odoo CRM URL'),
+                            ->label('Odoo CRM URL')
+                            ->live(onBlur: true)
+                            ->afterStateUpdated(fn($state) => $this->saveField('odoo_crm_url', $state)),
 
                         TextInput::make('odoo_crm_username')
-                            ->label('Odoo CRM Username'),
+                            ->label('Odoo CRM Username')
+                            ->live(onBlur: true)
+                            ->afterStateUpdated(fn($state) => $this->saveField('odoo_crm_username', $state)),
 
                         TextInput::make('odoo_crm_password')
                             ->label('Odoo CRM Password')
-                            ->password(),
+                            ->password()
+                            ->live(onBlur: true)
+                            ->afterStateUpdated(fn($state) => $this->saveField('odoo_crm_password', $state)),
 
                         TextInput::make('odoo_database_name')
                             ->label('Odoo Database Name')
+                            ->live(onBlur: true)
+                            ->afterStateUpdated(fn($state) => $this->saveField('odoo_database_name', $state))
                     ]),
 
                 Section::make('FAQ')
                     ->schema([
                         Textarea::make('faq')
                             ->label('FAQ Details')
+                            ->live(onBlur: true)
+                            ->afterStateUpdated(fn($state) => $this->saveField('faq', $state))
                     ])
             ]);
     }
@@ -194,5 +234,15 @@ class Settings extends Page implements HasForms
                 ]
             );
         }
+    }
+
+    protected function saveField(string $key, $value): void
+    {
+        save_option($key, $value, 'panel');
+
+        Notification::make()
+            ->success()
+            ->title('Settings saved successfully.')
+            ->send();
     }
 }

@@ -28,7 +28,7 @@ class WebsiteServerResource extends Resource
 {
     protected static ?string $model = WebsiteServer::class;
 
-    protected static ?string $navigationGroup = 'SaaS';
+    protected static ?string $navigationGroup = 'SaaS Panel';
 
 //    protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
 
