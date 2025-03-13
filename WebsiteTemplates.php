@@ -1,6 +1,6 @@
 <?php
 
-namespace MicroweberPackages\Modules\Panel;
+namespace Modules\SaasPanel;
 
 use MicroweberPackages\ComposerClient\Client;
 use Modules\SaasPanel\Models\WebsiteServer;
@@ -31,7 +31,7 @@ class WebsiteTemplates
     public function pullUpdates()
     {
         $client = new Client();
-        $client->packageServers = [ 
+        $client->packageServers = [
             get_option('package_manager_url', 'panel')
         ];
         $packages = $client->search();

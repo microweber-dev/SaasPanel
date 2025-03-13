@@ -1,6 +1,6 @@
 <?php
 
-namespace MicroweberPackages\Modules\Panel;
+namespace Modules\SaasPanel;
 
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Notification;

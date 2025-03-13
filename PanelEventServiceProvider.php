@@ -1,5 +1,5 @@
 <?php
-namespace MicroweberPackages\Modules\Panel;
+namespace Modules\SaasPanel;
 
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Foundation\Support\Providers\EventServiceProvider;

@@ -1,6 +1,6 @@
 <?php
 
-namespace MicroweberPackages\Modules\Panel;
+namespace Modules\SaasPanel;
 
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
