@@ -30,13 +30,18 @@ class WebsiteServerAccountResource extends Resource
     {
         return $table
             ->columns([
-                //
+                Tables\Columns\TextColumn::make('website_name')->label('Website Name'),
+                Tables\Columns\TextColumn::make('user')->label('User'),
+                Tables\Columns\TextColumn::make('domain')->label('Domain'),
+                Tables\Columns\TextColumn::make('server')->label('Server'),
+                Tables\Columns\TextColumn::make('server_plan')->label('Server Plan'),
+                Tables\Columns\TextColumn::make('action')->label('Action'),
             ])
             ->filters([
                 //
             ])
             ->actions([
-                Tables\Actions\EditAction::make(),
+//                Tables\Actions\EditAction::make(),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
@@ -56,8 +61,8 @@ class WebsiteServerAccountResource extends Resource
     {
         return [
             'index' => Pages\ListWebsiteServerAccounts::route('/'),
-            'create' => Pages\CreateWebsiteServerAccount::route('/create'),
-            'edit' => Pages\EditWebsiteServerAccount::route('/{record}/edit'),
+            // 'create' => Pages\CreateWebsiteServerAccount::route('/create'),
+            // 'edit' => Pages\EditWebsitServerAccount::route('/{record}/edit'),
         ];
     }
 }
