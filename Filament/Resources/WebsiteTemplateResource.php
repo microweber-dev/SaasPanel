@@ -11,7 +11,7 @@ use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
-use Modules\SaasPanel\Models\WebsiteTemplate; 
+use Modules\SaasPanel\Models\WebsiteTemplate;
 use Modules\SaasPanel\WebsiteTemplates;
 use Filament\Notifications\Notification;
 
