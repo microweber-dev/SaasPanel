@@ -16,8 +16,7 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
 class WebsiteServerAccountResource extends Resource
 {
     protected static ?string $model = WebsiteServerAccount::class;
-
-    protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
+    protected static ?string $navigationGroup = 'SaaS Panel';
 
     public static function form(Form $form): Form
     {

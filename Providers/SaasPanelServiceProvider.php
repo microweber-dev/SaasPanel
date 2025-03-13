@@ -9,8 +9,12 @@ use MicroweberPackages\LaravelModules\Providers\BaseModuleServiceProvider;
 use MicroweberPackages\Filament\Facades\FilamentRegistry;
 use MicroweberPackages\Microweber\Facades\Microweber;
 use Modules\SaasPanel\Filament\Pages\Settings;
+use Modules\SaasPanel\Filament\Resources\WebsiteResource;
+use Modules\SaasPanel\Filament\Resources\WebsiteServerAccountPreparedResource;
+use Modules\SaasPanel\Filament\Resources\WebsiteServerAccountResource;
 use Modules\SaasPanel\Filament\Resources\WebsiteServerResource;
 use Modules\SaasPanel\Filament\Resources\WebsiteTemplateResource;
+use Modules\SaasPanel\Models\WebsiteServerAccountPrepared;
 
 
 class SaasPanelServiceProvider extends BaseModuleServiceProvider
@@ -44,6 +48,9 @@ class SaasPanelServiceProvider extends BaseModuleServiceProvider
          FilamentRegistry::registerPage(Settings::class);
          FilamentRegistry::registerResource(WebsiteServerResource::class);
          FilamentRegistry::registerResource(WebsiteTemplateResource::class);
+         FilamentRegistry::registerResource(WebsiteResource::class);
+         FilamentRegistry::registerResource(WebsiteServerAccountResource::class);
+         FilamentRegistry::registerResource(WebsiteServerAccountPreparedResource::class);
 
     }
 

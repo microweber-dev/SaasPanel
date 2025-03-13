@@ -16,8 +16,7 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
 class WebsiteServerAccountPreparedResource extends Resource
 {
     protected static ?string $model = WebsiteServerAccountPrepared::class;
-
-    protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
+    protected static ?string $navigationGroup = 'SaaS Panel';
 
     public static function form(Form $form): Form
     {
