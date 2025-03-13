@@ -40,7 +40,18 @@ class WebsiteServerAccountResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('action')->label('Action'),
+                Tables\Columns\TextColumn::make('website_server_id')->label('Website Server ID'),
+                Tables\Columns\TextColumn::make('website_id')->label('Website ID'),
+                Tables\Columns\TextColumn::make('website_template_id')->label('Website Template ID'),
+                Tables\Columns\TextColumn::make('user_id')->label('User ID'),
+                Tables\Columns\TextColumn::make('domain')->label('Domain'),
+                Tables\Columns\TextColumn::make('status')->label('Status'),
+                Tables\Columns\TextColumn::make('website.name')->label('Website Name'),
+                Tables\Columns\TextColumn::make('user.username')->label('User Name'),
+                Tables\Columns\TextColumn::make('server.name')->label('Server'),
+                Tables\Columns\TextColumn::make('serverPlan.name')->label('Server Plan'),
+                Tables\Columns\TextColumn::make('created_at')->label('Created At'),
+                Tables\Columns\TextColumn::make('updated_at')->label('Updated At'),
             ])
             ->filters([
                 //

@@ -20,7 +20,7 @@ class WebsiteServerAccount extends Model
 
     public function website()
     {
-        return $this->belongsTo(Website::class);
+        return $this->belongsTo(Website::class, 'website_id');
     }
 
     public function user()
@@ -30,17 +30,17 @@ class WebsiteServerAccount extends Model
 
     public function server()
     {
-        return $this->belongsTo(WebsiteServer::class);
+        return $this->belongsTo(WebsiteServer::class, 'website_server_id');
     }
 
     public function serverPlan()
     {
-        return $this->belongsTo(WebsiteServerPlan::class);
+        return $this->belongsTo(WebsiteServerPlan::class, 'website_server_plan_id');
     }
 
     public function template()
     {
-        return $this->belongsTo(WebsiteTemplate::class);
+        return $this->belongsTo(WebsiteTemplate::class, 'website_template_id');
     }
 
     public function getWebsiteNameAttribute()
@@ -59,46 +59,9 @@ class WebsiteServerAccount extends Model
         return '';
     }
 
-
-    public function getDomainAttribute()
-    {
-        if ($this->domain) {
-            return $this->domain;
-        }
-    }
-
-    public function getServerAttribute()
-    {
-        if ($this->server) {
-            return $this->server->name;
-        }
-    }
-
-    public function getServerPlanAttribute()
-    {
-        if ($this->serverPlan) {
-            return $this->serverPlan->name;
-        }
-    }
-
-    public function getStatusAttribute()
-    {
-        return $this->status;
-    }
-
-
     public function getStatusColorAttribute()
     {
         return $this->status == 'active' ? 'success' : 'danger';
     }
 
-    public function getCreatedAtAttribute()
-    {
-        return $this->created_at->format('Y-m-d H:i:s');
-    }
-
-    public function getUpdatedAtAttribute()
-    {
-        return $this->updated_at->format('Y-m-d H:i:s');
-    }
 }
