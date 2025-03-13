@@ -30,11 +30,6 @@ class WebsiteServerAccountResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('website_name')->label('Website Name'),
-                Tables\Columns\TextColumn::make('user')->label('User'),
-                Tables\Columns\TextColumn::make('domain')->label('Domain'),
-                Tables\Columns\TextColumn::make('server')->label('Server'),
-                Tables\Columns\TextColumn::make('server_plan')->label('Server Plan'),
                 Tables\Columns\TextColumn::make('action')->label('Action'),
             ])
             ->filters([
