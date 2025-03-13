@@ -12,6 +12,8 @@ use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Select;
 
 class WebsiteServerAccountResource extends Resource
 {
@@ -22,7 +24,15 @@ class WebsiteServerAccountResource extends Resource
     {
         return $form
             ->schema([
-                //
+                Forms\Components\TextInput::make('website_server_id')->label('Website Server ID'),
+                Forms\Components\TextInput::make('website_id')->label('Website ID'),
+                Forms\Components\TextInput::make('website_template_id')->label('Website Template ID'),
+                Forms\Components\TextInput::make('user_id')->label('User ID'),
+                Forms\Components\TextInput::make('domain')->label('Domain'),
+                Forms\Components\Select::make('status')->options([
+                    'active' => 'Active',
+                    'inactive' => 'Inactive',
+                ])->label('Status'),
             ]);
     }
 
