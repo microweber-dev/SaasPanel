@@ -10,6 +10,7 @@ use MicroweberPackages\Filament\Facades\FilamentRegistry;
 use MicroweberPackages\Microweber\Facades\Microweber;
 use Modules\SaasPanel\Filament\Pages\Settings;
 use Modules\SaasPanel\Filament\Resources\WebsiteServerResource;
+use Modules\SaasPanel\Filament\Resources\WebsiteTemplateResource;
 
 
 class SaasPanelServiceProvider extends BaseModuleServiceProvider
@@ -42,6 +43,7 @@ class SaasPanelServiceProvider extends BaseModuleServiceProvider
         // Register filament page for Microweber module settings
          FilamentRegistry::registerPage(Settings::class);
          FilamentRegistry::registerResource(WebsiteServerResource::class);
+         FilamentRegistry::registerResource(WebsiteTemplateResource::class);
 
     }
 

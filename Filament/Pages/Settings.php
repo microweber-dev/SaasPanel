@@ -222,7 +222,7 @@ class Settings extends Page implements HasForms
                     ->danger()
                     ->title('Error')
                     ->body('Server not found.')
-                    ->send(); 
+                    ->send();
                 return;
             }
 
