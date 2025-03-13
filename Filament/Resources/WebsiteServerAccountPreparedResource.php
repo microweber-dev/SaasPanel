@@ -62,8 +62,8 @@ class WebsiteServerAccountPreparedResource extends Resource
     {
         return [
             'index' => Pages\ListWebsiteServerAccountPrepareds::route('/'),
-            'create' => Pages\CreateWebsiteServerAccountPrepared::route('/create'),
-            'edit' => Pages\EditWebsiteServerAccountPrepared::route('/{record}/edit'),
+//            'create' => Pages\CreateWebsiteServerAccountPrepared::route('/create'),
+//            'edit' => Pages\EditWebsiteServerAccountPrepared::route('/{record}/edit'),
         ];
     }
 }
