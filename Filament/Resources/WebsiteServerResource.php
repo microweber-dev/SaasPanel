@@ -30,6 +30,10 @@ class WebsiteServerResource extends Resource
 
     protected static ?string $navigationGroup = 'SaaS Panel';
 
+    protected static ?string $pluralLabel = 'Hosting Servers';
+
+    protected static ?int $navigationSort = 5;
+
 //    protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
 
     public static function form(Form $form): Form
