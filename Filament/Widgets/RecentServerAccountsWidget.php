@@ -4,21 +4,18 @@ namespace Modules\SaasPanel\Filament\Widgets;
 
 use Filament\Widgets\TableWidget;
 use Filament\Tables;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Modules\SaasPanel\Models\WebsiteServerAccount;
 
 class RecentServerAccountsWidget extends TableWidget
 {
     protected static ?string $heading = 'Recently Created Server Accounts';
-    
+
     protected int | string | array $columnSpan = 'full';
-    
+
     protected int $limit = 10;
-    
-    protected function getTableQuery()
-    {
-        return WebsiteServerAccount::query()->latest()->limit($this->limit);
-    }
-    
+
+
     protected function getTableColumns(): array
     {
         return [
@@ -48,7 +45,7 @@ class RecentServerAccountsWidget extends TableWidget
                 ->sortable(),
         ];
     }
-    
+
     protected function getTableActions(): array
     {
         return [
@@ -61,19 +58,19 @@ class RecentServerAccountsWidget extends TableWidget
                 ->icon('heroicon-o-pencil'),
         ];
     }
-    
+
     protected function getTableEmptyStateIcon(): ?string
     {
         return 'heroicon-o-server';
     }
-    
+
     protected function getTableEmptyStateHeading(): ?string
     {
         return 'No server accounts found';
     }
-    
+
     protected function getTableEmptyStateDescription(): ?string
     {
         return 'Server accounts will appear here once created.';
     }
-} 
+}

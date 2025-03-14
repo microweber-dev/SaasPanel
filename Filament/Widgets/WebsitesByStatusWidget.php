@@ -9,16 +9,9 @@ use Modules\SaasPanel\Models\Website;
 class WebsitesByStatusWidget extends TableWidget
 {
     protected static ?string $heading = 'Websites by Status';
-    
+
     protected int | string | array $columnSpan = 'full';
-    
-    protected function getTableQuery()
-    {
-        return Website::query()
-            ->selectRaw('status, COUNT(*) as count')
-            ->groupBy('status');
-    }
-    
+
     protected function getTableColumns(): array
     {
         return [
@@ -35,7 +28,7 @@ class WebsitesByStatusWidget extends TableWidget
                         Website::STATUS_PENDING => 'Pending',
                         Website::STATUS_ERROR => 'Error',
                     ];
-                    
+
                     return $statusMap[$state] ?? ucfirst($state);
                 }),
             Tables\Columns\TextColumn::make('count')
@@ -47,12 +40,12 @@ class WebsitesByStatusWidget extends TableWidget
                 ->getStateUsing(function ($record) {
                     $total = Website::count();
                     if ($total === 0) return '0%';
-                    
+
                     return round(($record->count / $total) * 100) . '%';
                 }),
         ];
     }
-    
+
     protected function getTableActions(): array
     {
         return [
@@ -63,14 +56,14 @@ class WebsitesByStatusWidget extends TableWidget
                 ->icon('heroicon-o-eye'),
         ];
     }
-    
+
     protected function getTableEmptyStateIcon(): ?string
     {
         return 'heroicon-o-chart-pie';
     }
-    
+
     protected function getTableEmptyStateHeading(): ?string
     {
         return 'No website data available';
     }
-} 
+}

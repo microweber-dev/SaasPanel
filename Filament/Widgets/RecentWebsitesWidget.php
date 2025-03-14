@@ -4,22 +4,18 @@ namespace Modules\SaasPanel\Filament\Widgets;
 
 use Filament\Widgets\TableWidget;
 use Filament\Tables;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Modules\SaasPanel\Models\Website;
 
 class RecentWebsitesWidget extends TableWidget
 {
     protected static ?string $heading = 'Recently Created Websites';
-    
+
     protected int | string | array $columnSpan = 'full';
-    
+
     // Increase the limit to show more websites
     protected int $limit = 10;
-    
-    protected function getTableQuery()
-    {
-        return Website::query()->latest()->limit($this->limit);
-    }
-    
+
     protected function getTableColumns(): array
     {
         return [
@@ -48,7 +44,7 @@ class RecentWebsitesWidget extends TableWidget
                 ->sortable(),
         ];
     }
-    
+
     protected function getTableActions(): array
     {
         return [
@@ -61,22 +57,22 @@ class RecentWebsitesWidget extends TableWidget
                 ->icon('heroicon-o-pencil'),
         ];
     }
-    
+
     protected function getTableEmptyStateIcon(): ?string
     {
         return 'heroicon-o-globe';
     }
-    
+
     protected function getTableEmptyStateHeading(): ?string
     {
         return 'No websites found';
     }
-    
+
     protected function getTableEmptyStateDescription(): ?string
     {
         return 'Create your first website to get started.';
     }
-    
+
     protected function getTableEmptyStateActions(): array
     {
         return [
@@ -87,4 +83,4 @@ class RecentWebsitesWidget extends TableWidget
                 ->button(),
         ];
     }
-} 
+}
