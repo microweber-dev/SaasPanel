@@ -21,7 +21,7 @@ class Dashboard extends Page
     {
         return [
             DashboardStatsOverview::class,
-//            ServerStatusWidget::class,
+            ServerStatusWidget::class,
         ];
     }
 
