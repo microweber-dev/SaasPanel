@@ -21,6 +21,8 @@ class WebsiteServerAccountResource extends Resource
 
     protected static ?string $pluralLabel = 'Server Accounts';
 
+    protected static ?int $navigationSort = 6;
+
     public static function form(Form $form): Form
     {
         return $form
