@@ -15,9 +15,7 @@ class Dashboard extends Page
 
     protected static ?string $slug = 'saas-panel-dashboard';
 
-    protected static ?string $navigationGroup = 'SaaS Panel';
-
-    protected static ?int $navigationSort = 1;
+    protected static ?int $navigationSort = 0;
 
     protected function getHeaderWidgets(): array
     {

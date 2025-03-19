@@ -35,6 +35,10 @@ class SaasPanelFilamentAdminPanelProvider extends FilamentAdminPanelProvider
             ->colors([
                 'primary' => Color::Blue,
             ])
+            ->discoverPages(
+                in: __DIR__ . '/../Filament/Pages',
+                for: 'Modules\\SaasPanel\\Filament\\Pages'
+            )
             ->discoverResources(
                 in: __DIR__ . '/../Filament/Resources',
                 for: 'Modules\\SaasPanel\\Filament\\Resources'

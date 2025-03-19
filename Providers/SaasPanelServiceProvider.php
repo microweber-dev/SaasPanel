@@ -60,15 +60,6 @@ class SaasPanelServiceProvider extends BaseModuleServiceProvider
 
         $this->app->register(SaasPanelFilamentAdminPanelProvider::class);
 
-        // Register filament page for Microweber module settings
-//         FilamentRegistry::registerPage(Settings::class);
-//         FilamentRegistry::registerPage(Dashboard::class);
-//         FilamentRegistry::registerResource(WebsiteServerResource::class);
-//         FilamentRegistry::registerResource(WebsiteTemplateResource::class);
-//         FilamentRegistry::registerResource(WebsiteResource::class);
-//         FilamentRegistry::registerResource(WebsiteServerAccountResource::class);
-//         FilamentRegistry::registerResource(WebsiteServerAccountPreparedResource::class);
-
     }
 
 }

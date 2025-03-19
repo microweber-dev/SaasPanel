@@ -21,8 +21,6 @@ class Settings extends Page implements HasForms
 {
     use InteractsWithForms;
 
-    protected static ?string $navigationGroup = 'SaaS Panel';
-
     protected static string $view = 'modules.saaspanel::filament.pages.settings';
 
     protected static ?string $slug = 'saas-panel-settings';
