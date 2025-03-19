@@ -25,7 +25,7 @@ class Settings extends Page implements HasForms
 
     protected static ?string $slug = 'saas-panel-settings';
 
-    protected static ?int $navigationSort = 6;
+    protected static ?int $navigationSort = 30;
 
     public ?array $data = [];
 
