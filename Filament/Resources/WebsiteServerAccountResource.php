@@ -18,7 +18,6 @@ use Filament\Forms\Components\Select;
 class WebsiteServerAccountResource extends Resource
 {
     protected static ?string $model = WebsiteServerAccount::class;
-    protected static ?string $navigationGroup = 'SaaS Panel';
 
     protected static ?string $pluralLabel = 'Server Accounts';
 

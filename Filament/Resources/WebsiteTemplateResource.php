@@ -19,8 +19,6 @@ class WebsiteTemplateResource extends Resource
 {
     protected static ?string $model = WebsiteTemplate::class;
 
-    protected static ?string $navigationGroup = 'SaaS Panel';
-
     protected static ?string $pluralLabel = 'Templates';
 
     protected static ?int $navigationSort = 4;

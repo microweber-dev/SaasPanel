@@ -17,7 +17,6 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
 class WebsiteServerAccountPreparedResource extends Resource
 {
     protected static ?string $model = WebsiteServerAccountPrepared::class;
-    protected static ?string $navigationGroup = 'SaaS Panel';
 
     protected static ?string $pluralLabel = 'Prepared Accounts';
 

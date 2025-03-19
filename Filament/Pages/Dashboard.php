@@ -22,8 +22,8 @@ class Dashboard extends Page
     protected function getHeaderWidgets(): array
     {
         return [
-            DashboardStatsOverview::class,
-            ServerStatusWidget::class,
+//            DashboardStatsOverview::class,
+//            ServerStatusWidget::class,
         ];
     }
 

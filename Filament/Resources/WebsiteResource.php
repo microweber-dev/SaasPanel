@@ -19,7 +19,6 @@ use Filament\Forms\Components\Toggle;
 class WebsiteResource extends Resource
 {
     protected static ?string $model = Website::class;
-    protected static ?string $navigationGroup = 'SaaS Panel';
 
     protected static ?string $pluralLabel = 'Websites';
 

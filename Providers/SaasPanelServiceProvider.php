@@ -2,6 +2,8 @@
 
 namespace Modules\SaasPanel\Providers;
 
+use Filament\Facades\Filament;
+use Filament\Navigation\NavigationItem;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\Route;
@@ -29,7 +31,19 @@ class SaasPanelServiceProvider extends BaseModuleServiceProvider
      */
     public function boot(): void
     {
-
+        Filament::serving(function () {
+//            Filament::registerNavigationGroups([
+//                NavigationGroup::make()
+//                    ->label('SaaS')
+//            ]);
+            Filament::registerNavigationItems([
+                NavigationItem::make('Panel')
+                    ->url('/admin/saas-panel', shouldOpenInNewTab: true)
+                    ->icon('heroicon-o-cog')
+//                    ->group('SaaS')
+//                    ->sort(3),
+            ]);
+        });
 
     }
 
@@ -44,15 +58,16 @@ class SaasPanelServiceProvider extends BaseModuleServiceProvider
         $this->loadMigrationsFrom(module_path($this->moduleName, 'database/migrations'));
        // $this->loadRoutesFrom(module_path($this->moduleName, 'routes/web.php'));
 
+        $this->app->register(SaasPanelFilamentAdminPanelProvider::class);
 
         // Register filament page for Microweber module settings
-         FilamentRegistry::registerPage(Settings::class);
-         FilamentRegistry::registerPage(Dashboard::class);
-         FilamentRegistry::registerResource(WebsiteServerResource::class);
-         FilamentRegistry::registerResource(WebsiteTemplateResource::class);
-         FilamentRegistry::registerResource(WebsiteResource::class);
-         FilamentRegistry::registerResource(WebsiteServerAccountResource::class);
-         FilamentRegistry::registerResource(WebsiteServerAccountPreparedResource::class);
+//         FilamentRegistry::registerPage(Settings::class);
+//         FilamentRegistry::registerPage(Dashboard::class);
+//         FilamentRegistry::registerResource(WebsiteServerResource::class);
+//         FilamentRegistry::registerResource(WebsiteTemplateResource::class);
+//         FilamentRegistry::registerResource(WebsiteResource::class);
+//         FilamentRegistry::registerResource(WebsiteServerAccountResource::class);
+//         FilamentRegistry::registerResource(WebsiteServerAccountPreparedResource::class);
 
     }
 
