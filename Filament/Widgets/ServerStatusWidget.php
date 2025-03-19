@@ -11,7 +11,7 @@ class ServerStatusWidget extends StatsOverviewWidget
 {
     protected function getCards(): array
     {
-        $servers = WebsiteServer::all(); 
+        $servers = WebsiteServer::all();
         $cards = [];
 
         // Count active and inactive servers

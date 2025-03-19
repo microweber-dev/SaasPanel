@@ -28,9 +28,7 @@ class Dashboard extends Page
     protected function getFooterWidgets(): array
     {
         return [
-//            RecentWebsitesWidget::class,
-//            RecentServerAccountsWidget::class,
-//            WebsitesByStatusWidget::class,
+            
         ];
     }
 }
