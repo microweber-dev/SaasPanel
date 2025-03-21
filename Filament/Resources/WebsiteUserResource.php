@@ -269,6 +269,10 @@ class WebsiteUserResource extends Resource
                     ->form([
                         Forms\Components\Select::make('activeSubscriptionId')
                             ->label('Subscription Plan')
+                            ->default(function (WebsiteUser $record) {
+                                $subscriptionManual = \Modules\SaasBilling\Models\SubscriptionManual::where('user_id', $record->id)->first();
+                                return $subscriptionManual ? $subscriptionManual->subscription_plan_id : 'no_plan';
+                            })
                             ->options(function () {
                                 $plans = \Modules\SaasBilling\Models\SubscriptionPlan::all();
                                 $options = [
@@ -280,13 +284,21 @@ class WebsiteUserResource extends Resource
                                 }
                                 return $options;
                             })
-                            ->required(), 
+                            ->required(),
                         Forms\Components\Toggle::make('autoActivateFreeTrialAfterDate')
                             ->label('Auto Activate Free Trial After Date')
+                            ->default(function (WebsiteUser $record) {
+                                $subscriptionManual = \Modules\SaasBilling\Models\SubscriptionManual::where('user_id', $record->id)->first();
+                                return $subscriptionManual ? $subscriptionManual->auto_activate_free_trial_after_date : false;
+                            })
                             ->live()
                             ->default(false),
                         Forms\Components\DatePicker::make('activateFreeTrialAfterDate')
                             ->label('Activate Free Trial After Date')
+                            ->default(function (WebsiteUser $record) {
+                                $subscriptionManual = \Modules\SaasBilling\Models\SubscriptionManual::where('user_id', $record->id)->first();
+                                return $subscriptionManual ? $subscriptionManual->activate_free_trial_after_date : null;
+                            })
                             ->visible(fn (callable $get) => $get('autoActivateFreeTrialAfterDate')),
                     ])
                     ->action(fn (array $data, WebsiteUser $record) => static::handleSubscriptionUpdate($record, $data))
