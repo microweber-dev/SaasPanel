@@ -92,6 +92,12 @@ class WebsiteUserResource extends Resource
                 Tables\Columns\TextColumn::make('email')
                     ->label('Email')
                     ->sortable(),
+                Tables\Columns\TextColumn::make('websites.domain')
+                    ->searchable(),
+                Tables\Columns\TextColumn::make('created_at')
+                    ->label('Created At')
+                    ->dateTime()
+                    ->sortable(),
             ])
             ->defaultSort('id', 'desc')
             ->filters([
