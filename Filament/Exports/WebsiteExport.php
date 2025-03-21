@@ -7,8 +7,9 @@ use Filament\Actions\Exports\Models\Export;
 use Illuminate\Database\Eloquent\Collection;
 use Modules\SaasPanel\Models\WebsiteUser;
 use Modules\SaasPanel\Models\Website;
+use Filament\Actions\Exports\ExportColumn;
 
-class WebsiteExport extends Exporter 
+class WebsiteExport extends Exporter
 {
     protected function getRows(): Collection
     {
@@ -69,6 +70,29 @@ class WebsiteExport extends Exporter
 
     public static function getColumns(): array
     {
-        // TODO: Implement getColumns() method.
+        return [
+            ExportColumn::make('website_user_id')
+                ->label('User ID'),
+            ExportColumn::make('website_user_email')
+                ->label('User Email'),
+            ExportColumn::make('website_id')
+                ->label('Website ID'),
+            ExportColumn::make('website_created_at')
+                ->label('Website Created At'),
+            ExportColumn::make('website_name') 
+                ->label('Website Name'),
+            ExportColumn::make('website_domain')
+                ->label('Website Domain'),
+            ExportColumn::make('website_is_published')
+                ->label('Is Published'),
+            ExportColumn::make('website_is_hidden')
+                ->label('Is Hidden'),
+            ExportColumn::make('website_is_template_installed')
+                ->label('Is Template Installed'),
+            ExportColumn::make('website_user_is_active')
+                ->label('User Is Active'),
+            ExportColumn::make('website_user_is_verified')
+                ->label('User Is Verified'),
+        ];
     }
 }
