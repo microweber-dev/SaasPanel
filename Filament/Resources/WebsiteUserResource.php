@@ -74,6 +74,55 @@ class WebsiteUserResource extends Resource
         }
     }
 
+    protected static function handleSubscriptionUpdate(WebsiteUser $user, array $data): void
+    {
+        if ($data['activeSubscriptionId'] == 'no_plan') {
+            $findSubscriptionManual = \Modules\SaasBilling\Models\SubscriptionManual::where('user_id', $user->id)->first();
+            if ($findSubscriptionManual) {
+                $findSubscriptionManual->delete();
+            }
+        } else if ($data['activeSubscriptionId'] == 'free_trial') {
+            $activeSubscription = getUserActiveSubscriptionPlanBySKU($user->id, 'hosting');
+            if (!$activeSubscription) {
+                $findSubscriptionManual = \Modules\SaasBilling\Models\SubscriptionManual::where('user_id', $user->id)->first();
+                if ($findSubscriptionManual) {
+                    $findSubscriptionManual->delete();
+                }
+
+                $user->demo_expired = null;
+                $user->demo_expired_at = null;
+                $user->demo_started_at = null;
+                $user->save();
+
+                \Modules\SaasPanel\UserDemo::activate($user->id);
+            }
+        } else {
+            $findSubscriptionPlan = \Modules\SaasBilling\Models\SubscriptionPlan::where('id', $data['activeSubscriptionId'])->first();
+            if ($findSubscriptionPlan) {
+                $findSubscriptionManual = \Modules\SaasBilling\Models\SubscriptionManual::where('user_id', $user->id)->first();
+                if ($findSubscriptionManual) {
+                    $findSubscriptionManual->auto_activate_free_trial_after_date = $data['autoActivateFreeTrialAfterDate'];
+                    $findSubscriptionManual->activate_free_trial_after_date = $data['activateFreeTrialAfterDate'];
+                    $findSubscriptionManual->subscription_plan_id = $data['activeSubscriptionId'];
+                    $findSubscriptionManual->save();
+                } else {
+                    $newSubscriptionManual = new \Modules\SaasBilling\Models\SubscriptionManual();
+                    $newSubscriptionManual->auto_activate_free_trial_after_date = $data['autoActivateFreeTrialAfterDate'];
+                    $newSubscriptionManual->activate_free_trial_after_date = $data['activateFreeTrialAfterDate'];
+                    $newSubscriptionManual->user_id = $user->id;
+                    $newSubscriptionManual->subscription_plan_id = $data['activeSubscriptionId'];
+                    $newSubscriptionManual->save();
+                }
+            }
+        }
+
+        Notification::make()
+            ->title('Success')
+            ->body('Subscription updated successfully')
+            ->success()
+            ->send();
+    }
+
     public static function form(Form $form): Form
     {
         return $form
@@ -212,7 +261,36 @@ class WebsiteUserResource extends Resource
                 Action::make('sendForgotPassword')
                     ->label('Send Reset Link')
                     ->icon('heroicon-o-envelope')
-                    ->action(fn (WebsiteUser $record) => static::sendPasswordResetLink($record))
+                    ->action(fn (WebsiteUser $record) => static::sendPasswordResetLink($record)),
+                Action::make('editSubscription')
+                    ->label('Edit Subscription')
+                    ->icon('heroicon-o-credit-card')
+                    ->modalHeading('Edit User Subscription')
+                    ->form([
+                        Forms\Components\Select::make('activeSubscriptionId')
+                            ->label('Subscription Plan')
+                            ->options(function () {
+                                $plans = \Modules\SaasBilling\Models\SubscriptionPlan::all();
+                                $options = [
+                                    'no_plan' => 'No Plan',
+                                    'free_trial' => 'Free Trial'
+                                ];
+                                foreach ($plans as $plan) {
+                                    $options[$plan->id] = $plan->name;
+                                }
+                                return $options;
+                            })
+                            ->required(),
+                        Forms\Components\Toggle::make('autoActivateFreeTrialAfterDate')
+                            ->label('Auto Activate Free Trial After Date')
+                            ->default(false),
+                        Forms\Components\DatePicker::make('activateFreeTrialAfterDate')
+                            ->label('Activate Free Trial After Date')
+                            ->visible(fn (callable $get) => $get('autoActivateFreeTrialAfterDate')),
+                    ])
+                    ->action(fn (array $data, WebsiteUser $record) => static::handleSubscriptionUpdate($record, $data))
+                    ->modalSubmitActionLabel('Save Changes')
+                    ->modalCancelActionLabel('Cancel')
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
