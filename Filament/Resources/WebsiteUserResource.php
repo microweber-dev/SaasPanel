@@ -280,9 +280,10 @@ class WebsiteUserResource extends Resource
                                 }
                                 return $options;
                             })
-                            ->required(),
+                            ->required(), 
                         Forms\Components\Toggle::make('autoActivateFreeTrialAfterDate')
                             ->label('Auto Activate Free Trial After Date')
+                            ->live()
                             ->default(false),
                         Forms\Components\DatePicker::make('activateFreeTrialAfterDate')
                             ->label('Activate Free Trial After Date')
