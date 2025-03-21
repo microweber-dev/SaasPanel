@@ -16,6 +16,11 @@ use Illuminate\Support\Facades\Password;
 use Filament\Tables\Actions\Action;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\DB;
+use Filament\Tables\Filters\Filter;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Filters\TernaryFilter;
+use Carbon\Carbon;
+use Modules\SaasPanel\Models\Order;
 
 class WebsiteUserResource extends Resource
 {
@@ -59,7 +64,7 @@ class WebsiteUserResource extends Resource
                 ->title('Error')
                 ->body('Something went wrong.')
                 ->danger()
-                ->send(); 
+                ->send();
         }
     }
 
@@ -84,7 +89,106 @@ class WebsiteUserResource extends Resource
             ])
             ->defaultSort('id', 'desc')
             ->filters([
-                //
+                Filter::make('createdAt')
+                    ->form([
+                        Forms\Components\DatePicker::make('created_at')
+                            ->label('Created At')
+                    ])
+                    ->query(function (Builder $query, array $data): Builder {
+                        if (isset($data['created_at'])) {
+                            $query->whereDate('created_at', $data['created_at']);
+                        }
+                        return $query;
+                    }),
+
+                Filter::make('keyword')
+                    ->form([
+                        Forms\Components\TextInput::make('keyword')
+                            ->label('Search')
+                    ])
+                    ->query(function (Builder $query, array $data): Builder {
+                        if (isset($data['keyword'])) {
+                            $query->where('email', 'like', '%' . $data['keyword'] . '%');
+                        }
+                        return $query;
+                    }),
+
+                Filter::make('dateBetween')
+                    ->form([
+                        Forms\Components\DatePicker::make('from')
+                            ->label('From Date'),
+                        Forms\Components\DatePicker::make('until')
+                            ->label('Until Date'),
+                    ])
+                    ->query(function (Builder $query, array $data): Builder {
+                        if (isset($data['from'])) {
+                            $query->whereDate('created_at', '>=', $data['from']);
+                        }
+                        if (isset($data['until'])) {
+                            $query->whereDate('created_at', '<=', $data['until']);
+                        }
+                        return $query;
+                    }),
+
+                TernaryFilter::make('isPublished')
+                    ->label('Published Websites')
+                    ->placeholder('All')
+                    ->trueLabel('With Published Websites')
+                    ->falseLabel('Without Published Websites')
+                    ->queries(
+                        true: fn (Builder $query) => $query->whereHas('websites', fn ($query) => $query->where('is_published', 1)),
+                        false: fn (Builder $query) => $query->whereDoesntHave('websites', fn ($query) => $query->where('is_published', 1))
+                    ),
+
+                Filter::make('withoutWebsites')
+                    ->label('Without Websites')
+                    ->query(fn (Builder $query): Builder => $query->whereDoesntHave('websites')),
+
+                Filter::make('isDemo')
+                    ->label('Demo Users')
+                    ->query(function (Builder $query): Builder {
+                        return $query->where(function ($query) {
+                            $query->where('demo_started_at', '!=', null)
+                                ->orWhere('demo_expired', 1);
+                        })
+                        ->whereDoesntHave('orders')
+                        ->whereDoesntHave('subscriptionManual')
+                        ->whereDoesntHave('subscriptionStripe');
+                    }),
+
+                Filter::make('paymentsAt')
+                    ->form([
+                        Forms\Components\DatePicker::make('payments_at')
+                            ->label('Payments Date')
+                    ])
+                    ->query(function (Builder $query, array $data): Builder {
+                        if (isset($data['payments_at'])) {
+                            $paymentsAt = Carbon::parse(strtotime($data['payments_at']));
+                            $fromDate = $paymentsAt->format('Y-m-d') . ' 00:00:01';
+                            $toDate = $paymentsAt->format('Y-m-d') . ' 23:59:59';
+                            $orderTable = app(Order::class)->getTable();
+
+                            $query->whereHas('orders', function ($query) use ($fromDate, $toDate, $orderTable) {
+                                $query->where($orderTable . '.created_at', '>', $fromDate)
+                                    ->where($orderTable . '.created_at', '<', $toDate)
+                                    ->where($orderTable . '.is_paid', 1);
+                            });
+                        }
+                        return $query;
+                    }),
+
+                Filter::make('userId')
+                    ->form([
+                        Forms\Components\TextInput::make('user_id')
+                            ->label('User ID')
+                            ->numeric()
+                    ])
+                    ->query(function (Builder $query, array $data): Builder {
+                        if (isset($data['user_id'])) {
+                            $query->where('id', $data['user_id']);
+                        }
+                        return $query;
+                    }),
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),

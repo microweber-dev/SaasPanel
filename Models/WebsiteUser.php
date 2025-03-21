@@ -2,10 +2,10 @@
 
 namespace Modules\SaasPanel\Models;
 
-use MicroweberPackages\Billing\Models\Stripe\Subscription;
-use MicroweberPackages\Billing\Models\SubscriptionManual;
+use Modules\Order\Models\Order;
+use Modules\SaasBilling\Models\Stripe\Subscription;
+use Modules\SaasBilling\Models\SubscriptionManual;
 use Modules\SaasPanel\Models\ModelFilters\WebsiteUserFilter;
-use MicroweberPackages\Order\Models\Order;
 use MicroweberPackages\User\Models\User;
 
 class WebsiteUser extends User
