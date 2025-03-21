@@ -17,6 +17,8 @@ class Dashboard extends Page
 
     protected static ?int $navigationSort = 0;
 
+    protected static ?string $navigationIcon = 'heroicon-o-home';
+
     protected function getHeaderWidgets(): array
     {
         return [
@@ -28,7 +30,7 @@ class Dashboard extends Page
     protected function getFooterWidgets(): array
     {
         return [
-            
+
         ];
     }
 }

@@ -19,6 +19,7 @@ class WebsiteTemplateResource extends Resource
 {
     protected static ?string $model = WebsiteTemplate::class;
 
+    protected static ?string $navigationIcon = 'heroicon-o-paint-brush';
     protected static ?string $pluralLabel = 'Templates';
 
     protected static ?int $navigationSort = 4;

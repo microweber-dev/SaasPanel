@@ -22,6 +22,8 @@ class WebsiteServerAccountPreparedResource extends Resource
 
     protected static ?int $navigationSort = 5;
 
+    protected static ?string $navigationIcon = 'heroicon-o-server';
+
     public static function form(Form $form): Form
     {
         return $form

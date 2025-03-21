@@ -22,7 +22,9 @@ class WebsiteResource extends Resource
 
     protected static ?string $pluralLabel = 'Websites';
 
-    protected static ?int $navigationSort = 6;
+    protected static ?int $navigationSort = 2;
+
+    protected static ?string $navigationIcon = 'heroicon-o-globe-alt';
 
     public static function form(Form $form): Form
     {
