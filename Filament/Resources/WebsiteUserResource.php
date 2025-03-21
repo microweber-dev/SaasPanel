@@ -12,6 +12,10 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Modules\SaasPanel\Models\WebsiteUser;
+use Illuminate\Support\Facades\Password;
+use Filament\Tables\Actions\Action;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\DB;
 
 class WebsiteUserResource extends Resource
 {
@@ -20,6 +24,44 @@ class WebsiteUserResource extends Resource
     protected static ?string $navigationIcon = 'heroicon-o-user';
 
     protected static ?int $navigationSort = 2;
+
+    protected static function sendPasswordResetLink(WebsiteUser $user): void
+    {
+        $status = Password::sendResetLink(
+            ['email' => $user->email],
+            function ($user, $token) {
+                (DB::table('password_resets')
+                    ->updateOrInsert(
+                        ['email' => $user->email],
+                        [
+                            'token' => md5($token)
+                        ]
+                    ))
+                    ? $user->sendPasswordResetNotification(md5($token))
+                    : null;
+            }
+        );
+
+        if ($status == Password::RESET_LINK_SENT) {
+            Notification::make()
+                ->title('Success')
+                ->body('Password reset link sent to your email.')
+                ->success()
+                ->send();
+        } else if ($status == Password::RESET_THROTTLED) {
+            Notification::make()
+                ->title('Error')
+                ->body('Too many attempts. Please try again later.')
+                ->danger()
+                ->send();
+        } else {
+            Notification::make()
+                ->title('Error')
+                ->body('Something went wrong.')
+                ->danger()
+                ->send();
+        }
+    }
 
     public static function form(Form $form): Form
     {
@@ -46,6 +88,10 @@ class WebsiteUserResource extends Resource
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),
+                Action::make('sendForgotPassword')
+                    ->label('Send Reset Link')
+                    ->icon('heroicon-o-envelope')
+                    ->action(fn (WebsiteUser $record) => static::sendPasswordResetLink($record))
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
