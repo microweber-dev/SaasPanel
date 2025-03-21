@@ -40,6 +40,9 @@ class WebsiteResource extends Resource
             ->columns([
                 Tables\Columns\TextColumn::make('id')
                     ->sortable(),
+                Tables\Columns\TextColumn::make('user.username')
+                    ->label('User')
+                    ->searchable(),
                 Tables\Columns\TextColumn::make('name')
                     ->searchable(),
                 Tables\Columns\TextColumn::make('domain')
@@ -51,9 +54,6 @@ class WebsiteResource extends Resource
                         Website::DOMAIN_TYPE_CUSTOM => 'success',
                         default => 'gray',
                     }),
-                Tables\Columns\TextColumn::make('user.username')
-                    ->label('User')
-                    ->searchable(),
                 Tables\Columns\TextColumn::make('template.name')
                     ->label('Template'),
                 Tables\Columns\IconColumn::make('is_template_installed')
@@ -79,6 +79,10 @@ class WebsiteResource extends Resource
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
+            ])
+            ->groups([
+                Tables\Grouping\Group::make('user.username')
+                    ->label('Username'),
             ])
             ->filters([
                 //

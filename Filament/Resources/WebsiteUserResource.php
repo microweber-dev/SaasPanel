@@ -196,6 +196,10 @@ class WebsiteUserResource extends Resource
                         return $query;
                     }),
             ])
+            ->groups([
+                Tables\Grouping\Group::make('id')
+                    ->label('User ID'),
+            ])
             ->actions([
                 Tables\Actions\EditAction::make(),
                 Action::make('sendForgotPassword')
