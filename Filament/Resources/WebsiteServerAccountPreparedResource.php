@@ -28,7 +28,7 @@ class WebsiteServerAccountPreparedResource extends Resource
     {
         return $form
             ->schema([
-                //
+
             ]);
     }
 
