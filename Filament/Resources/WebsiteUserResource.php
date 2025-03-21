@@ -93,6 +93,7 @@ class WebsiteUserResource extends Resource
                     ->label('Email')
                     ->sortable(),
                 Tables\Columns\TextColumn::make('websites.domain')
+                    ->badge()
                     ->searchable(),
                 Tables\Columns\TextColumn::make('created_at')
                     ->label('Created At')
