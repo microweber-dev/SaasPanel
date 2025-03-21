@@ -2,6 +2,9 @@
 
 namespace Modules\SaasPanel\Filament\Resources;
 
+use Filament\Actions\Exports\Exporter;
+use Filament\Actions\Exports\Models\Export;
+use Modules\SaasPanel\Filament\Exports\WebsiteExport;
 use Modules\SaasPanel\Filament\Resources\WebsiteUserResource\Pages;
 use Modules\SaasPanel\Filament\Resources\WebsiteUserResource\RelationManagers;
 use Filament\Forms;
@@ -14,6 +17,7 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Modules\SaasPanel\Models\WebsiteUser;
 use Illuminate\Support\Facades\Password;
 use Filament\Tables\Actions\Action;
+use Filament\Tables\Actions\BulkAction;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\DB;
 use Filament\Tables\Filters\Filter;
@@ -21,6 +25,8 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Carbon\Carbon;
 use Modules\SaasPanel\Models\Order;
+use Modules\SaasPanel\Models\Website;
+use Illuminate\Database\Eloquent\Collection;
 
 class WebsiteUserResource extends Resource
 {
@@ -201,6 +207,12 @@ class WebsiteUserResource extends Resource
                 Tables\Actions\BulkActionGroup::make([
                     Tables\Actions\DeleteBulkAction::make(),
                 ]),
+            ])
+            ->headerActions([
+                Tables\Actions\ExportAction::make('exportWebsites')
+                    ->label('Export Websites')
+                    ->icon('heroicon-o-arrow-down-tray')
+                    ->exporter(WebsiteExport::class)
             ]);
     }
 
