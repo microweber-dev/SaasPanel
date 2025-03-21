@@ -197,8 +197,8 @@ class WebsiteUserResource extends Resource
                     }),
             ])
             ->groups([
-                Tables\Grouping\Group::make('id')
-                    ->label('User ID'),
+                Tables\Grouping\Group::make('email')
+                    ->label('Email'),
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),
