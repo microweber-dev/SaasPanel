@@ -59,7 +59,7 @@ class WebsiteUserResource extends Resource
                 ->title('Error')
                 ->body('Something went wrong.')
                 ->danger()
-                ->send();
+                ->send(); 
         }
     }
 
