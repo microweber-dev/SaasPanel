@@ -79,7 +79,7 @@ class WebsiteExport extends Exporter
                 ->label('Website ID'),
             ExportColumn::make('website_created_at')
                 ->label('Website Created At'),
-            ExportColumn::make('website_name') 
+            ExportColumn::make('website_name')
                 ->label('Website Name'),
             ExportColumn::make('website_domain')
                 ->label('Website Domain'),
@@ -94,5 +94,10 @@ class WebsiteExport extends Exporter
             ExportColumn::make('website_user_is_verified')
                 ->label('User Is Verified'),
         ];
+    }
+
+    public static function shouldQueue(): bool
+    {
+        return false; 
     }
 }
