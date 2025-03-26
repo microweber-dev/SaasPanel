@@ -11,6 +11,7 @@ use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
+use Modules\SaasPanel\Models\WebsiteServer;
 use Modules\SaasPanel\Models\WebsiteTemplate;
 use Modules\SaasPanel\WebsiteTemplates;
 use Filament\Notifications\Notification;
@@ -86,6 +87,16 @@ class WebsiteTemplateResource extends Resource
                         if (empty(trim($packageManger))) {
                             Notification::make()
                                 ->title('Package manager URL is not set')
+                                ->danger()
+                                ->send();
+                            return;
+                        }
+
+                        $defaultWebsiteServerId = get_option('default_website_server_id', 'panel');
+                        $findWebsiteServer = WebsiteServer::where('id', $defaultWebsiteServerId)->first();
+                        if ($findWebsiteServer == null) {
+                            Notification::make()
+                                ->title('Default website server is not set')
                                 ->danger()
                                 ->send();
                             return;
