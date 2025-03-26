@@ -46,7 +46,9 @@ class WebsiteTemplates
                 $latestVersion = $this->getLatestVersionFromPackage([
                     $packageName => $packageVersions
                 ]);
-
+                if (!isset($latestVersion['type'])) {
+                    continue;
+                }
                 if ($latestVersion['type'] == 'microweber-template') {
                     $latestVersion['sort'] = $packageI;
                     $templatesComposer[$latestVersion['description']] = $latestVersion;
