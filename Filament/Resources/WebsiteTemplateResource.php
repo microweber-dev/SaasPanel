@@ -81,6 +81,16 @@ class WebsiteTemplateResource extends Resource
                     ->label('Pull updates')
                     ->icon('heroicon-o-arrow-down-tray')
                     ->action(function () {
+
+                        $packageManger = get_option('package_manager_url', 'panel');
+                        if (empty(trim($packageManger))) {
+                            Notification::make()
+                                ->title('Package manager URL is not set')
+                                ->danger()
+                                ->send();
+                            return;
+                        }
+
                         $websiteTemplates = new WebsiteTemplates();
                         $websiteTemplates->pullUpdates();
 
