@@ -84,15 +84,27 @@ class WebsiteServerResource extends Resource
                                     $settings = $get('settings');
 
                                     if (!isset($settings['endpoint'])) {
-                                        throw new \Exception('Endpoint missing');
+                                        Notification::make()
+                                            ->title('Endpoint missing')
+                                            ->danger()
+                                            ->send();
+                                        return;
                                     }
 
                                     if (!isset($settings['username'])) {
-                                        throw new \Exception('Username missing');
+                                        Notification::make()
+                                            ->title('Username missing')
+                                            ->danger()
+                                            ->send();
+                                        return;
                                     }
 
                                     if (!isset($settings['password'])) {
-                                        throw new \Exception('Password missing');
+                                        Notification::make()
+                                            ->title('Password missing')
+                                            ->danger()
+                                            ->send();
+                                        return;
                                     }
 
                                     $hm = new ServerManager();
