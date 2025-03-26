@@ -13,6 +13,9 @@ class WebsiteTemplates
         $latestVersion = [];
         if (!empty($packages)) {
             foreach ($packages as $packageKey => $packageVersions) {
+                if (!is_array($packageVersions)) {
+                    continue;
+                }
                 $versions = [];
                 foreach ($packageVersions as $packageVersionKey => $packageVersion) {
                     if (strpos($packageVersionKey, 'dev') !== false) {
