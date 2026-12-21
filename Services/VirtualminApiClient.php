@@ -1,0 +1,176 @@
+<?php
+
+namespace Modules\SaasPanel\Services;
+
+use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
+
+/**
+ * Thin HTTP client for the Microweber Manager (Virtualmin plugin) API.
+ * Authenticates with the static X-Api-Key / X-Api-Secret header pair.
+ *
+ * @see https://sites.microweber.page:8443/api  (routes/api.php in virtualmin-plugin)
+ */
+class VirtualminApiClient
+{
+    protected string $base;
+    protected ?string $key;
+    protected ?string $secret;
+    protected bool $verifyTls;
+    protected int $timeout;
+
+    public function __construct(?array $config = null)
+    {
+        $config ??= (array) config('saaspanel.api');
+        $this->base = rtrim((string) ($config['base'] ?? ''), '/');
+        $this->key = $config['key'] ?? null;
+        $this->secret = $config['secret'] ?? null;
+        $this->verifyTls = (bool) ($config['verify_tls'] ?? false);
+        $this->timeout = (int) ($config['timeout'] ?? 90);
+    }
+
+    public function isConfigured(): bool
+    {
+        return $this->base !== '' && ! empty($this->key) && ! empty($this->secret);
+    }
+
+    protected function http(): PendingRequest
+    {
+        $req = Http::withHeaders([
+            'X-Api-Key' => (string) $this->key,
+            'X-Api-Secret' => (string) $this->secret,
+            'Accept' => 'application/json',
+        ])->timeout($this->timeout);
+
+        if (! $this->verifyTls) {
+            $req = $req->withoutVerifying();
+        }
+
+        return $req;
+    }
+
+    /**
+     * Create a Virtualmin domain + Microweber install.
+     * Returns ['ok' => bool, 'status' => int, 'body' => array].
+     */
+    public function createDomain(array $payload): array
+    {
+        try {
+            $res = $this->http()->post($this->base . '/api/domains', $payload);
+
+            return [
+                'ok' => $res->successful(), // 2xx (create returns 202)
+                'status' => $res->status(),
+                'body' => (array) ($res->json() ?? []),
+            ];
+        } catch (\Throwable $e) {
+            Log::warning('SaasPanel createDomain failed: ' . $e->getMessage());
+
+            return ['ok' => false, 'status' => 0, 'body' => ['error' => $e->getMessage()]];
+        }
+    }
+
+    /**
+     * Look up a single installation by its domain, or null.
+     */
+    public function getInstallationByDomain(string $domain): ?array
+    {
+        try {
+            $res = $this->http()->get($this->base . '/api/installations', ['domain' => $domain]);
+            if (! $res->successful()) {
+                return null;
+            }
+            $list = (array) data_get($res->json(), 'data.installations', []);
+            foreach ($list as $install) {
+                if (($install['domain_name'] ?? null) === $domain) {
+                    return $install;
+                }
+            }
+
+            return $list[0] ?? null;
+        } catch (\Throwable $e) {
+            Log::warning('SaasPanel getInstallationByDomain failed: ' . $e->getMessage());
+
+            return null;
+        }
+    }
+
+    /**
+     * Mint a one-time dashboard login URL for a unix user (SSO into the new site's admin).
+     */
+    public function generateLoginToken(string $systemUsername, array $opts = []): ?string
+    {
+        try {
+            $res = $this->http()->post(
+                $this->base . '/api/users/' . rawurlencode($systemUsername) . '/generate-login-token',
+                $opts
+            );
+            if (! $res->successful()) {
+                return null;
+            }
+
+            return data_get($res->json(), 'data.login_url')
+                ?? data_get($res->json(), 'data.url')
+                ?? data_get($res->json(), 'login_url');
+        } catch (\Throwable $e) {
+            Log::warning('SaasPanel generateLoginToken failed: ' . $e->getMessage());
+
+            return null;
+        }
+    }
+
+    /**
+     * Ask the plugin to mint a one-click SSO login URL into the tenant site's
+     * admin (runs the LoginWithToken CLI on the install). Returns the URL or
+     * null if the plugin endpoint is unavailable / the module is disabled.
+     */
+    public function siteAdminLoginUrl(string $domain): ?string
+    {
+        try {
+            $res = $this->http()->post($this->base . '/api/domains/' . rawurlencode($domain) . '/admin-login-token');
+            if (! $res->successful()) {
+                return null;
+            }
+
+            return data_get($res->json(), 'data.login_url')
+                ?? data_get($res->json(), 'login_url');
+        } catch (\Throwable $e) {
+            Log::warning('SaasPanel siteAdminLoginUrl failed: ' . $e->getMessage());
+
+            return null;
+        }
+    }
+
+    public function disableDomain(string $domain): bool
+    {
+        return $this->simplePost('/api/domains/' . rawurlencode($domain) . '/disable');
+    }
+
+    public function enableDomain(string $domain): bool
+    {
+        return $this->simplePost('/api/domains/' . rawurlencode($domain) . '/enable');
+    }
+
+    public function deleteDomain(string $domain): bool
+    {
+        try {
+            return $this->http()->delete($this->base . '/api/domains/' . rawurlencode($domain))->successful();
+        } catch (\Throwable $e) {
+            Log::warning('SaasPanel deleteDomain failed: ' . $e->getMessage());
+
+            return false;
+        }
+    }
+
+    protected function simplePost(string $path): bool
+    {
+        try {
+            return $this->http()->post($this->base . $path)->successful();
+        } catch (\Throwable $e) {
+            Log::warning('SaasPanel POST ' . $path . ' failed: ' . $e->getMessage());
+
+            return false;
+        }
+    }
+}
