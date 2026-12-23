@@ -6,6 +6,7 @@ use Illuminate\Support\ServiceProvider;
 use Livewire\Livewire;
 use MicroweberPackages\FilamentRegistry\Facades\FilamentRegistry;
 use Modules\SaasPanel\Console\Commands\CreateWebsiteCommand;
+use Modules\SaasPanel\Livewire\Projects;
 use Modules\SaasPanel\Livewire\SignIn;
 use Modules\SaasPanel\Livewire\SignUp;
 use Modules\SaasPanel\Filament\Customer\Pages\BuildingWebsite;
@@ -47,6 +48,7 @@ class SaasPanelServiceProvider extends ServiceProvider
         // Custom-branded auth pages (full-page Livewire components) for the SaaS site.
         Livewire::component('saas-sign-in', SignIn::class);
         Livewire::component('saas-sign-up', SignUp::class);
+        Livewire::component('saas-projects', Projects::class);
 
         if ($this->app->runningInConsole()) {
             $this->commands([

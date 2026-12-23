@@ -99,7 +99,11 @@ class BuildingWebsite extends Page
 
     public function myWebsitesUrl(): string
     {
-        return MyWebsites::getUrl();
+        // Prefer the custom-branded projects dashboard; fall back to the
+        // Filament page if the SaaS route isn't registered on this install.
+        return \Illuminate\Support\Facades\Route::has('saas.projects')
+            ? route('saas.projects')
+            : MyWebsites::getUrl();
     }
 
     protected function resolveSite(int $id): ?Website

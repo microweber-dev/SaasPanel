@@ -73,22 +73,44 @@ class VirtualminApiClient
 
     /**
      * Look up a single installation by its domain, or null.
+     *
+     * The Manager API's server-side `?domain=` filter is unreliable (it can
+     * return an empty set for a domain that is present and active), so we page
+     * through the full installations list and match `domain_name` ourselves.
+     * We only ever return an EXACT domain match — never an arbitrary first row —
+     * so a newly-created site is reported as "not found yet" (keeping the row
+     * "building") rather than mis-synced to a stranger's installation.
      */
     public function getInstallationByDomain(string $domain): ?array
     {
         try {
-            $res = $this->http()->get($this->base . '/api/installations', ['domain' => $domain]);
-            if (! $res->successful()) {
-                return null;
-            }
-            $list = (array) data_get($res->json(), 'data.installations', []);
-            foreach ($list as $install) {
-                if (($install['domain_name'] ?? null) === $domain) {
-                    return $install;
+            $perPage = 100;
+            $maxPages = 20; // safety cap (≤2000 installs scanned)
+
+            for ($page = 1; $page <= $maxPages; $page++) {
+                $res = $this->http()->get($this->base . '/api/installations', [
+                    'per_page' => $perPage,
+                    'page' => $page,
+                ]);
+                if (! $res->successful()) {
+                    return null;
+                }
+
+                $json = $res->json();
+                $list = (array) data_get($json, 'data.installations', []);
+                foreach ($list as $install) {
+                    if (($install['domain_name'] ?? null) === $domain) {
+                        return $install;
+                    }
+                }
+
+                $lastPage = (int) data_get($json, 'data.pagination.last_page', $page);
+                if ($page >= $lastPage || count($list) < $perPage) {
+                    break;
                 }
             }
 
-            return $list[0] ?? null;
+            return null;
         } catch (\Throwable $e) {
             Log::warning('SaasPanel getInstallationByDomain failed: ' . $e->getMessage());
 

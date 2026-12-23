@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use Modules\SaasPanel\Http\Controllers\PublicCreateController;
+use Modules\SaasPanel\Livewire\Projects;
 use Modules\SaasPanel\Livewire\SignIn;
 use Modules\SaasPanel\Livewire\SignUp;
 
@@ -37,13 +38,16 @@ Route::middleware('web')->group(function () {
     Route::get('/start-website/{template}', [PublicCreateController::class, 'start'])->name('saas.create.start');
 
     /*
-     * Back-compat with the OLD microweber.com URLs that the ported marketing
-     * content still points at:
-     *   - "Get started" on a template:  /projects?newSite=1&templateIdOld=<id>
-     *   - "My websites" in the nav:     /projects
-     * The old numeric template IDs don't map to the new provisionable catalog,
-     * so a create link lands on the template gallery (pick + continue), and a
-     * bare /projects lands on the customer "My websites" dashboard.
+     * Custom-branded "Projects" dashboard — the signed-in customer's home,
+     * mirroring the original microweber.com projects screen (purple/pink brand
+     * chrome, not the Filament admin shell). Guests are bounced to the branded
+     * sign-in by the component.
+     *
+     * Back-compat: the ported marketing content still links the OLD
+     * microweber.com create URLs (/projects?newSite=1&templateIdOld=<id>). The
+     * old numeric template IDs don't map to the new provisionable catalog, so a
+     * create-style link is sent to the template gallery (pick + continue); a
+     * bare /projects renders the dashboard.
      */
-    Route::get('/projects', [PublicCreateController::class, 'projectsCompat'])->name('saas.projects.compat');
+    Route::get('/projects', Projects::class)->name('saas.projects');
 });

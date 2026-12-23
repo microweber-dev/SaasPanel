@@ -55,8 +55,8 @@ class SignIn extends Component
         }
 
         if (auth()->check()) {
-            // Land on the customer dashboard.
-            return $this->redirect('/profile', navigate: false);
+            // Land on the custom-branded projects dashboard.
+            return $this->redirect('/projects', navigate: false);
         }
 
         throw ValidationException::withMessages([
