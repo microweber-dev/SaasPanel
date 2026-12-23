@@ -3,7 +3,7 @@
     "alias": "saaspanel",
     "description": "",
     "keywords": [],
-    "priority": 0,
+    "priority": 9999,
     "providers": [
         "Modules\\SaasPanel\\Providers\\SaasPanelServiceProvider"
     ],

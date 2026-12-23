@@ -22,6 +22,17 @@ Route::middleware('web')->group(function () {
     Route::get('/sign-in', SignIn::class)->name('saas.auth.login');
     Route::get('/sign-up', SignUp::class)->name('saas.auth.register');
 
+    /*
+     * Send the generic Filament profile-panel auth screens to the custom
+     * branded pages. SaasPanel's routes load AFTER the profile panel's, and
+     * Laravel's RouteCollection is last-wins per method+URI, so these override
+     * filament.profile.auth.login / .register. Includes Filament's own
+     * "please sign in" redirect, so unauthenticated visitors always land on
+     * the custom pages.
+     */
+    Route::get('/profile/login', fn () => redirect()->route('saas.auth.login'));
+    Route::get('/profile/register', fn () => redirect()->route('saas.auth.register'));
+
     Route::get('/create', [PublicCreateController::class, 'gallery'])->name('saas.create.gallery');
     Route::get('/start-website/{template}', [PublicCreateController::class, 'start'])->name('saas.create.start');
 
