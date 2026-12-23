@@ -2,6 +2,8 @@
 
 use Illuminate\Support\Facades\Route;
 use Modules\SaasPanel\Http\Controllers\PublicCreateController;
+use Modules\SaasPanel\Livewire\SignIn;
+use Modules\SaasPanel\Livewire\SignUp;
 
 /*
  * Public, template-first website-creation entry (frontend site). Guest-safe:
@@ -9,6 +11,17 @@ use Modules\SaasPanel\Http\Controllers\PublicCreateController;
  * hand-off bounces guests through the profile panel's auth screens.
  */
 Route::middleware('web')->group(function () {
+    /*
+     * Custom-branded auth pages for the SaaS site. The core routes `/login`
+     * (MicroweberPackages\User legacy admin login) and `/register` (a core
+     * RedirectController) already exist, so we use clear, non-colliding SaaS
+     * paths. The generic /profile/login and /profile/register still work.
+     * These delegate to the existing Microweber auth backend (see the Livewire
+     * components) — no new authentication logic.
+     */
+    Route::get('/sign-in', SignIn::class)->name('saas.auth.login');
+    Route::get('/sign-up', SignUp::class)->name('saas.auth.register');
+
     Route::get('/create', [PublicCreateController::class, 'gallery'])->name('saas.create.gallery');
     Route::get('/start-website/{template}', [PublicCreateController::class, 'start'])->name('saas.create.start');
 

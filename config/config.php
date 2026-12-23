@@ -20,7 +20,7 @@ return [
     'base_domain' => env('SAAS_WEBSITE_BASE_DOMAIN', 'sites.microweber.page'),
 
     'defaults' => [
-        'template' => env('SAAS_DEFAULT_TEMPLATE', 'Default'),
+        'template' => env('SAAS_DEFAULT_TEMPLATE', 'Bootstrap'), // must be a real template folder (has composer.json); 'Default'/'default' has none and never resolves -> installer silently falls back to Big
         'db_driver' => env('SAAS_DEFAULT_DB_DRIVER', 'sqlite'),      // sqlite (fleet standard; mysql path is broken in the plugin) | mysql
         'install_type' => env('SAAS_DEFAULT_INSTALL_TYPE', 'symlink'), // symlink | standalone
         'language' => env('SAAS_DEFAULT_LANGUAGE', 'en'),

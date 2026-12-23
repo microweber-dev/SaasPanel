@@ -3,8 +3,11 @@
 namespace Modules\SaasPanel\Providers;
 
 use Illuminate\Support\ServiceProvider;
+use Livewire\Livewire;
 use MicroweberPackages\FilamentRegistry\Facades\FilamentRegistry;
 use Modules\SaasPanel\Console\Commands\CreateWebsiteCommand;
+use Modules\SaasPanel\Livewire\SignIn;
+use Modules\SaasPanel\Livewire\SignUp;
 use Modules\SaasPanel\Filament\Customer\Pages\BuildingWebsite;
 use Modules\SaasPanel\Filament\Customer\Pages\CreateWebsite;
 use Modules\SaasPanel\Filament\Customer\Pages\MyWebsites;
@@ -40,6 +43,10 @@ class SaasPanelServiceProvider extends ServiceProvider
         $this->loadMigrationsFrom(__DIR__ . '/../database/migrations');
         $this->loadViewsFrom(__DIR__ . '/../resources/views', 'saaspanel');
         $this->loadRoutesFrom(__DIR__ . '/../routes/web.php');
+
+        // Custom-branded auth pages (full-page Livewire components) for the SaaS site.
+        Livewire::component('saas-sign-in', SignIn::class);
+        Livewire::component('saas-sign-up', SignUp::class);
 
         if ($this->app->runningInConsole()) {
             $this->commands([

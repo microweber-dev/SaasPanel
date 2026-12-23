@@ -106,14 +106,20 @@ class TemplateCatalog
             $i++;
         }
 
-        // The blank starter is special: no package, always available, maps to the
-        // provisioner's 'Default' fallback key. Keep it last.
-        $out['Default'] = [
-            'label' => __('Blank'),
-            'tagline' => __('Start from scratch'),
-            'description' => __('A clean, empty canvas. Build exactly what you want, block by block, with nothing in your way.'),
-            'accent' => '#141019',
-        ];
+        // The blank starter maps to the Base template — the shared-framework
+        // foundation the other templates extend. The old 'Default'/'default'
+        // folder has NO composer.json, so the installer's template resolver
+        // never matches it and silently falls back to Big; Base is a real,
+        // resolvable template that yields a genuinely minimal starting point.
+        // Guard on presence so we never offer a key the cluster can't satisfy.
+        if (self::resolveDir('Base') !== null) {
+            $out['Base'] = [
+                'label' => __('Blank'),
+                'tagline' => __('Start from scratch'),
+                'description' => __('A clean, minimal canvas on Microweber\'s core framework. Build exactly what you want, block by block.'),
+                'accent' => '#141019',
+            ];
+        }
 
         return self::$cache = $out;
     }

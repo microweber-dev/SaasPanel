@@ -67,7 +67,7 @@ class WebsiteResource extends Resource
                     Forms\Components\Select::make('template_name')
                         ->label('Template')
                         ->options(static::templateOptions())
-                        ->default(config('saaspanel.defaults.template', 'Default'))
+                        ->default(config('saaspanel.defaults.template', 'Bootstrap'))
                         ->searchable(),
                     Forms\Components\Select::make('db_driver')
                         ->label('Database')
@@ -147,7 +147,7 @@ class WebsiteResource extends Resource
 
     public static function templateOptions(): array
     {
-        $templates = ['Default', 'Bootstrap', 'Big', 'Beauty', 'Dream', 'Fitpower', 'Burger', 'Flower'];
+        $templates = ['Base', 'Bootstrap', 'Big', 'Beauty', 'Dream', 'Fitpower', 'Burger', 'Flower'];
 
         return array_combine($templates, $templates);
     }

@@ -155,7 +155,7 @@
     </main>
 
     <footer class="mwc-foot">
-        {{ __('Already have an account?') }} <a href="/profile/login">{{ __('Sign in') }}</a>
+        {{ __('Already have an account?') }} <a href="/sign-in">{{ __('Sign in') }}</a>
     </footer>
 </body>
 </html>

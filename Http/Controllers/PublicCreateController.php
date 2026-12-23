@@ -43,7 +43,8 @@ class PublicCreateController extends \Illuminate\Routing\Controller
             // the create page as the post-auth destination.
             session(['url.intended' => $createUrl]);
 
-            return redirect('/profile/register');
+            // Custom-branded sign-up (reuses the Microweber auth backend).
+            return redirect('/sign-up');
         }
 
         return redirect($createUrl);

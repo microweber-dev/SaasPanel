@@ -80,7 +80,7 @@ class CreateWebsite extends Page implements HasForms
         session()->forget('saas_start_template');
         $template = isset($options[$requested])
             ? $requested
-            : (string) (config('saaspanel.defaults.template') ?: 'Default');
+            : (string) (config('saaspanel.defaults.template') ?: 'Bootstrap');
 
         $this->form->fill([
             'template' => $template,
@@ -203,7 +203,7 @@ class CreateWebsite extends Page implements HasForms
 
         $overrides = [
             'name' => $data['name'] ?: $subdomain,
-            'template' => (string) ($data['template'] ?? 'Default'),
+            'template' => (string) ($data['template'] ?? 'Bootstrap'),
         ];
 
         $provisioner = app(WebsiteProvisioner::class);
