@@ -19,6 +19,15 @@ use Modules\SaasPanel\Services\WebsiteProvisioner;
  */
 class Projects extends Component
 {
+    /** Id of the site whose "Connect a domain" modal is open (null = closed). */
+    public ?int $connectWebsiteId = null;
+
+    public string $customDomain = '';
+
+    public ?string $connectMessage = null;
+
+    public bool $connectOk = false;
+
     /**
      * Back-compat with the OLD microweber.com create URLs the ported marketing
      * still links (/projects?newSite=1&templateIdOld=<id>): a create-style link
@@ -65,6 +74,48 @@ class Projects extends Component
         }
     }
 
+    /** Open the "Connect a domain" modal for an owned, active site. */
+    public function openConnect(int $id): void
+    {
+        $this->resetConnectState();
+        $site = $this->guardReady() ? $this->websitesQuery()->whereKey($id)->first() : null;
+        if ($site && $site->isActive()) {
+            $this->connectWebsiteId = $id;
+            $this->customDomain = (string) ($site->custom_domain ?? '');
+        }
+    }
+
+    public function closeConnect(): void
+    {
+        $this->resetConnectState();
+    }
+
+    protected function resetConnectState(): void
+    {
+        $this->connectWebsiteId = null;
+        $this->customDomain = '';
+        $this->connectMessage = null;
+        $this->connectOk = false;
+    }
+
+    /** Submit the custom domain → Virtualmin alias via the provisioner. */
+    public function connectDomain(): void
+    {
+        if (! $this->guardReady() || $this->connectWebsiteId === null) {
+            return;
+        }
+
+        $site = $this->websitesQuery()->whereKey($this->connectWebsiteId)->first();
+        if (! $site) {
+            $this->resetConnectState();
+            return;
+        }
+
+        $result = app(WebsiteProvisioner::class)->connectCustomDomain($site, $this->customDomain);
+        $this->connectOk = (bool) $result['ok'];
+        $this->connectMessage = (string) $result['message'];
+    }
+
     protected function websitesQuery()
     {
         return Website::query()
@@ -93,10 +144,28 @@ class Projects extends Component
             fn (Website $w) => in_array($w->status, [Website::STATUS_BUILDING, Website::STATUS_PENDING], true)
         );
 
+        // Server IP for the custom-domain A-record instructions: resolve the
+        // SaaS base domain (sites.microweber.page). Best-effort — fall back to a
+        // "point it at your site" hint if resolution is unavailable.
+        $baseDomain = (string) config('saaspanel.base_domain', '');
+        $serverIp = null;
+        if ($baseDomain !== '') {
+            $resolved = @gethostbyname($baseDomain);
+            if ($resolved && $resolved !== $baseDomain && filter_var($resolved, FILTER_VALIDATE_IP)) {
+                $serverIp = $resolved;
+            }
+        }
+
+        $connectSite = $this->connectWebsiteId
+            ? $websites->firstWhere('id', $this->connectWebsiteId)
+            : null;
+
         return view('saaspanel::livewire.projects', [
             'websites' => $websites,
             'hasBuilding' => $hasBuilding,
             'adminUrlFor' => fn (Website $w) => $provisioner->siteLoginUrl($w),
+            'connectSite' => $connectSite,
+            'serverIp' => $serverIp,
         ])->layout('saaspanel::layouts.app', ['title' => __('My websites')]);
     }
 }

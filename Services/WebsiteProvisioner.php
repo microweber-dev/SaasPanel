@@ -247,6 +247,68 @@ class WebsiteProvisioner
         return $website;
     }
 
+    /**
+     * Connect a customer-owned custom domain to an active site as a Virtualmin
+     * alias. Returns ['ok' => bool, 'message' => string]. On success the row
+     * records the custom domain in a "pending" state (serving once the
+     * customer's DNS resolves to the host and HTTPS is issued).
+     */
+    public function connectCustomDomain(Website $website, string $customDomain): array
+    {
+        $domain = $this->normalizeCustomDomain($customDomain);
+
+        if ($domain === '' || ! $this->isValidDomain($domain)) {
+            return ['ok' => false, 'message' => __('Please enter a valid domain, e.g. www.yourbrand.com')];
+        }
+        if (! $website->isActive() || empty($website->domain)) {
+            return ['ok' => false, 'message' => __('This site is not ready yet. Finish provisioning first.')];
+        }
+        if ($domain === strtolower((string) $website->domain)) {
+            return ['ok' => false, 'message' => __('That is already your site address.')];
+        }
+        if (! $this->api->isConfigured()) {
+            return ['ok' => false, 'message' => __('Domain connection is not available right now.')];
+        }
+
+        $res = $this->api->addDomainAlias($website->domain, $domain);
+        if (! $res['ok']) {
+            $status = (int) ($res['status'] ?? 0);
+            // 0 (transport) / 404 (endpoint not deployed) / 5xx: don't leak raw
+            // framework text — show a friendly "try later". Surface the API's own
+            // message only for actionable client errors (409 taken, 422 invalid).
+            if ($status === 0 || $status === 404 || $status >= 500) {
+                return ['ok' => false, 'message' => __('Domain connection is temporarily unavailable. Please try again shortly.')];
+            }
+
+            $msg = (string) (data_get($res, 'body.message')
+                ?? data_get($res, 'body.error')
+                ?? __('We could not connect that domain. Please check it and try again.'));
+
+            return ['ok' => false, 'message' => $msg];
+        }
+
+        $website->forceFill([
+            'custom_domain' => $domain,
+            'custom_domain_status' => 'pending',
+        ])->save();
+
+        return ['ok' => true, 'message' => __('Domain connected. Point an A record for :domain at your site, then give DNS a few minutes.', ['domain' => $domain])];
+    }
+
+    protected function normalizeCustomDomain(string $raw): string
+    {
+        $d = strtolower(trim($raw));
+        $d = preg_replace('#^https?://#', '', $d);   // strip scheme
+        $d = preg_replace('#/.*$#', '', $d);          // strip path
+        return trim($d, '.');
+    }
+
+    protected function isValidDomain(string $domain): bool
+    {
+        return (bool) preg_match('/^[a-z0-9]([a-z0-9\-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9\-]*[a-z0-9])?)+$/', $domain)
+            && strlen($domain) <= 253;
+    }
+
     protected function pollUntilActive(Website $website, ?int $seconds = null): Website
     {
         $deadline = time() + ($seconds ?? (int) config('saaspanel.provision_poll_seconds', 90));

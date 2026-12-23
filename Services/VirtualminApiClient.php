@@ -185,6 +185,34 @@ class VirtualminApiClient
         }
     }
 
+    /**
+     * Connect a customer custom domain to an existing site as a Virtualmin
+     * alias. `$parentDomain` is the provisioned *.sites.microweber.page site;
+     * `$aliasDomain` is the customer's domain.
+     *
+     * Returns ['ok' => bool, 'status' => int, 'body' => array]; the remote
+     * create is queued, so `ok` means "accepted" (HTTP 202), not "serving".
+     */
+    public function addDomainAlias(string $parentDomain, string $aliasDomain): array
+    {
+        try {
+            $res = $this->http()->post(
+                $this->base . '/api/domains/' . rawurlencode($parentDomain) . '/aliases',
+                ['alias_domain' => $aliasDomain]
+            );
+
+            return [
+                'ok' => $res->successful(),
+                'status' => $res->status(),
+                'body' => (array) ($res->json() ?? []),
+            ];
+        } catch (\Throwable $e) {
+            Log::warning('SaasPanel addDomainAlias failed: ' . $e->getMessage());
+
+            return ['ok' => false, 'status' => 0, 'body' => ['error' => $e->getMessage()]];
+        }
+    }
+
     protected function simplePost(string $path): bool
     {
         try {
