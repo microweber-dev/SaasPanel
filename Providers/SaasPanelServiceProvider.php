@@ -3,7 +3,11 @@
 namespace Modules\SaasPanel\Providers;
 
 use Illuminate\Support\ServiceProvider;
+use MicroweberPackages\FilamentRegistry\Facades\FilamentRegistry;
 use Modules\SaasPanel\Console\Commands\CreateWebsiteCommand;
+use Modules\SaasPanel\Filament\Customer\Pages\BuildingWebsite;
+use Modules\SaasPanel\Filament\Customer\Pages\CreateWebsite;
+use Modules\SaasPanel\Filament\Customer\Pages\MyWebsites;
 use Modules\SaasPanel\Services\VirtualminApiClient;
 use Modules\SaasPanel\Services\WebsiteProvisioner;
 
@@ -21,11 +25,21 @@ class SaasPanelServiceProvider extends ServiceProvider
 
         // Filament v5 admin sub-panel at {admin}/saas
         $this->app->register(SaasPanelPanelProvider::class);
+
+        // Customer-facing website creation + management pages, surfaced in the
+        // `profile` panel (any authenticated user). Registered here (register
+        // phase) so they are present before the profile panel's deferred
+        // configuration closure reads FilamentRegistry::getPages('profile').
+        FilamentRegistry::registerPage(MyWebsites::class, 'profile', 'profile');
+        FilamentRegistry::registerPage(CreateWebsite::class, 'profile', 'profile');
+        FilamentRegistry::registerPage(BuildingWebsite::class, 'profile', 'profile');
     }
 
     public function boot(): void
     {
         $this->loadMigrationsFrom(__DIR__ . '/../database/migrations');
+        $this->loadViewsFrom(__DIR__ . '/../resources/views', 'saaspanel');
+        $this->loadRoutesFrom(__DIR__ . '/../routes/web.php');
 
         if ($this->app->runningInConsole()) {
             $this->commands([

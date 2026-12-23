@@ -21,7 +21,7 @@ return [
 
     'defaults' => [
         'template' => env('SAAS_DEFAULT_TEMPLATE', 'Default'),
-        'db_driver' => env('SAAS_DEFAULT_DB_DRIVER', 'mysql'),       // mysql | sqlite
+        'db_driver' => env('SAAS_DEFAULT_DB_DRIVER', 'sqlite'),      // sqlite (fleet standard; mysql path is broken in the plugin) | mysql
         'install_type' => env('SAAS_DEFAULT_INSTALL_TYPE', 'symlink'), // symlink | standalone
         'language' => env('SAAS_DEFAULT_LANGUAGE', 'en'),
         'plan' => env('SAAS_DEFAULT_VIRTUALMIN_PLAN'),               // optional Virtualmin server-template/plan name
@@ -34,4 +34,9 @@ return [
     // leaving it in "building" for a later status sync.
     'provision_poll_seconds' => (int) env('SAAS_PROVISION_POLL_SECONDS', 90),
     'provision_poll_interval' => (int) env('SAAS_PROVISION_POLL_INTERVAL', 6),
+
+    // Interactive (provisionAsync) path: short in-request "quick peek" so an
+    // install that is already reachable feels instant, otherwise we return and
+    // let the client-side BuildingWebsite progress screen poll to completion.
+    'provision_quick_peek_seconds' => (int) env('SAAS_PROVISION_QUICK_PEEK_SECONDS', 8),
 ];

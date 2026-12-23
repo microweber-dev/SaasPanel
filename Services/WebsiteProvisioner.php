@@ -32,7 +32,44 @@ class WebsiteProvisioner
     }
 
     /**
-     * Provision (or re-provision) an already-persisted Website row.
+     * Create a Website row + kick off provisioning WITHOUT blocking the web
+     * request on the full provisioning poll. The remote create-domain call
+     * returns fast (202 async), so we fire it, do one short "quick peek" (many
+     * symlink/sqlite installs are web-reachable within a few seconds) and
+     * return — leaving the row "building" for the client-side progress screen
+     * (BuildingWebsite) to poll to completion. This is the interactive path.
+     */
+    public function provisionAsync(array $data): Website
+    {
+        $website = $this->makeWebsiteRow($data, Website::STATUS_BUILDING);
+
+        return $this->startProvision($website, $data['plan'] ?? null);
+    }
+
+    /**
+     * Fire the remote create for a persisted row, then quick-peek only.
+     * Leaves the row "building" when the install isn't up yet (no long block).
+     */
+    public function startProvision(Website $website, ?string $virtualminPlan = null): Website
+    {
+        if (! $this->api->isConfigured()) {
+            return $this->fail($website, 'Virtualmin API is not configured (set SAAS_VIRTUALMIN_API_* in .env).');
+        }
+
+        $website->forceFill(['status' => Website::STATUS_BUILDING, 'error_message' => null])->save();
+
+        $res = $this->api->createDomain($this->buildCreatePayload($website, $virtualminPlan));
+        if (! $res['ok']) {
+            return $this->fail($website, $this->createErrorMessage($res));
+        }
+
+        return $this->pollUntilActive($website, (int) config('saaspanel.provision_quick_peek_seconds', 8));
+    }
+
+    /**
+     * Provision (or re-provision) an already-persisted Website row, blocking on
+     * the full provisioning poll. Used by background paths (the paid-order
+     * listener, CLI) where blocking is acceptable.
      */
     public function provisionWebsite(Website $website, ?string $virtualminPlan = null): Website
     {
@@ -42,6 +79,19 @@ class WebsiteProvisioner
 
         $website->forceFill(['status' => Website::STATUS_BUILDING, 'error_message' => null])->save();
 
+        $res = $this->api->createDomain($this->buildCreatePayload($website, $virtualminPlan));
+        if (! $res['ok']) {
+            return $this->fail($website, $this->createErrorMessage($res));
+        }
+
+        return $this->pollUntilActive($website);
+    }
+
+    /**
+     * Build the Virtualmin create-domain payload for a website row.
+     */
+    protected function buildCreatePayload(Website $website, ?string $virtualminPlan = null): array
+    {
         $defaults = (array) config('saaspanel.defaults');
         $payload = [
             'domain' => $website->domain,
@@ -57,16 +107,14 @@ class WebsiteProvisioner
             $payload['plan'] = $plan;
         }
 
-        $res = $this->api->createDomain($payload);
-        if (! $res['ok']) {
-            $msg = data_get($res, 'body.message')
-                ?? data_get($res, 'body.error')
-                ?? ('create-domain failed (HTTP ' . $res['status'] . ')');
+        return $payload;
+    }
 
-            return $this->fail($website, (string) $msg);
-        }
-
-        return $this->pollUntilActive($website);
+    protected function createErrorMessage(array $res): string
+    {
+        return (string) (data_get($res, 'body.message')
+            ?? data_get($res, 'body.error')
+            ?? ('create-domain failed (HTTP ' . ($res['status'] ?? '?') . ')'));
     }
 
     /**
@@ -89,7 +137,7 @@ class WebsiteProvisioner
 
         if ($this->planIsFree($plan)) {
             $website = $this->makeWebsiteRow($data, Website::STATUS_BUILDING);
-            $this->provisionWebsite($website);
+            $this->startProvision($website);
 
             return ['website' => $website, 'requires_payment' => false];
         }
@@ -199,9 +247,9 @@ class WebsiteProvisioner
         return $website;
     }
 
-    protected function pollUntilActive(Website $website): Website
+    protected function pollUntilActive(Website $website, ?int $seconds = null): Website
     {
-        $deadline = time() + (int) config('saaspanel.provision_poll_seconds', 90);
+        $deadline = time() + ($seconds ?? (int) config('saaspanel.provision_poll_seconds', 90));
         $interval = max(2, (int) config('saaspanel.provision_poll_interval', 6));
 
         while (time() < $deadline) {

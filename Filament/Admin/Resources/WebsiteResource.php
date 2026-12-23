@@ -31,6 +31,22 @@ class WebsiteResource extends Resource
 
     protected static ?string $modelLabel = 'Website';
 
+    /**
+     * SaaS admin surfaces only exist on a hub install (where `websites` is
+     * migrated). The module ships to every site via the shared tree, so on a
+     * plain content/demo site the resource stays hidden and inaccessible
+     * rather than 500-ing on a missing table.
+     */
+    public static function shouldRegisterNavigation(): bool
+    {
+        return \Illuminate\Support\Facades\Schema::hasTable('websites');
+    }
+
+    public static function canViewAny(): bool
+    {
+        return \Illuminate\Support\Facades\Schema::hasTable('websites');
+    }
+
     public static function form(Schema $schema): Schema
     {
         $baseDomain = (string) config('saaspanel.base_domain');
