@@ -1,5 +1,5 @@
 {
-    "name": "modules/saaspanel",
+    "name": "microweber-modules/saas-panel",
     "description": "",
     "authors": [
         {
@@ -10,9 +10,7 @@
     "extra": {
         "laravel": {
             "providers": [],
-            "aliases": {
-
-            }
+            "aliases": {}
         }
     },
     "autoload": {

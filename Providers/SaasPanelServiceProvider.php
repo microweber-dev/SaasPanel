@@ -2,64 +2,56 @@
 
 namespace Modules\SaasPanel\Providers;
 
-use Filament\Facades\Filament;
-use Filament\Navigation\NavigationItem;
-use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
-use Illuminate\Support\Facades\Route;
-use MicroweberPackages\LaravelModules\Providers\BaseModuleServiceProvider;
-use MicroweberPackages\Filament\Facades\FilamentRegistry;
-use MicroweberPackages\Microweber\Facades\Microweber;
-use Modules\SaasPanel\Filament\Pages\Dashboard;
-use Modules\SaasPanel\Filament\Pages\Settings;
-use Modules\SaasPanel\Filament\Resources\WebsiteResource;
-use Modules\SaasPanel\Filament\Resources\WebsiteServerAccountPreparedResource;
-use Modules\SaasPanel\Filament\Resources\WebsiteServerAccountResource;
-use Modules\SaasPanel\Filament\Resources\WebsiteServerResource;
-use Modules\SaasPanel\Filament\Resources\WebsiteTemplateResource;
-use Modules\SaasPanel\Models\WebsiteServerAccountPrepared;
+use Livewire\Livewire;
+use MicroweberPackages\FilamentRegistry\Facades\FilamentRegistry;
+use Modules\SaasPanel\Console\Commands\CreateWebsiteCommand;
+use Modules\SaasPanel\Livewire\SignIn;
+use Modules\SaasPanel\Livewire\SignUp;
+use Modules\SaasPanel\Filament\Customer\Pages\BuildingWebsite;
+use Modules\SaasPanel\Filament\Customer\Pages\CreateWebsite;
+use Modules\SaasPanel\Filament\Customer\Pages\MyWebsites;
+use Modules\SaasPanel\Services\VirtualminApiClient;
+use Modules\SaasPanel\Services\WebsiteProvisioner;
 
-
-class SaasPanelServiceProvider extends BaseModuleServiceProvider
+class SaasPanelServiceProvider extends ServiceProvider
 {
-    protected string $moduleName = 'SaasPanel';
-
-    protected string $moduleNameLower = 'saaspanel';
-
-    /**
-     * Boot the application events.
-     */
-    public function boot(): void
-    {
-        Filament::serving(function () {
-//            Filament::registerNavigationGroups([
-//                NavigationGroup::make()
-//                    ->label('SaaS')
-//            ]);
-            Filament::registerNavigationItems([
-                NavigationItem::make('Panel')
-                    ->url('/admin/saas-panel', shouldOpenInNewTab: true)
-                    ->icon('heroicon-o-cog')
-//                    ->group('SaaS')
-//                    ->sort(3),
-            ]);
-        });
-
-    }
-
-    /**
-     * Register the service provider.
-     */
     public function register(): void
     {
-        $this->registerTranslations();
-        $this->registerConfig();
-        $this->registerViews();
-        $this->loadMigrationsFrom(module_path($this->moduleName, 'database/migrations'));
-       // $this->loadRoutesFrom(module_path($this->moduleName, 'routes/web.php'));
+        $this->mergeConfigFrom(__DIR__ . '/../config/config.php', 'saaspanel');
 
-        $this->app->register(SaasPanelFilamentAdminPanelProvider::class);
+        $this->app->singleton(VirtualminApiClient::class, fn () => new VirtualminApiClient());
+        $this->app->singleton(WebsiteProvisioner::class, fn ($app) => new WebsiteProvisioner($app->make(VirtualminApiClient::class)));
 
+        // Provision a website when a hosting order is paid.
+        $this->app->register(SaasPanelEventServiceProvider::class);
+
+        // Filament v5 admin sub-panel at {admin}/saas
+        $this->app->register(SaasPanelPanelProvider::class);
+
+        // Customer-facing website creation + management pages, surfaced in the
+        // `profile` panel (any authenticated user). Registered here (register
+        // phase) so they are present before the profile panel's deferred
+        // configuration closure reads FilamentRegistry::getPages('profile').
+        FilamentRegistry::registerPage(MyWebsites::class, 'profile', 'profile');
+        FilamentRegistry::registerPage(CreateWebsite::class, 'profile', 'profile');
+        FilamentRegistry::registerPage(BuildingWebsite::class, 'profile', 'profile');
     }
 
+    public function boot(): void
+    {
+        $this->loadMigrationsFrom(__DIR__ . '/../database/migrations');
+        $this->loadViewsFrom(__DIR__ . '/../resources/views', 'saaspanel');
+        $this->loadRoutesFrom(__DIR__ . '/../routes/web.php');
+
+        // Custom-branded auth pages (full-page Livewire components) for the SaaS site.
+        Livewire::component('saas-sign-in', SignIn::class);
+        Livewire::component('saas-sign-up', SignUp::class);
+
+        if ($this->app->runningInConsole()) {
+            $this->commands([
+                CreateWebsiteCommand::class,
+            ]);
+        }
+    }
 }
