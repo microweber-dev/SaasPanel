@@ -2,10 +2,12 @@
 
 namespace Modules\SaasPanel\Providers;
 
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\ServiceProvider;
 use Livewire\Livewire;
 use MicroweberPackages\FilamentRegistry\Facades\FilamentRegistry;
 use Modules\SaasPanel\Console\Commands\CreateWebsiteCommand;
+use Modules\SaasPanel\Console\Commands\SyncCustomDomainsCommand;
 use Modules\SaasPanel\Livewire\Projects;
 use Modules\SaasPanel\Livewire\SignIn;
 use Modules\SaasPanel\Livewire\SignUp;
@@ -53,7 +55,18 @@ class SaasPanelServiceProvider extends ServiceProvider
         if ($this->app->runningInConsole()) {
             $this->commands([
                 CreateWebsiteCommand::class,
+                SyncCustomDomainsCommand::class,
             ]);
+
+            // Advance connected custom domains pending → active once the
+            // customer's DNS + the alias vhost confirm the domain is live.
+            $this->app->booted(function () {
+                $schedule = $this->app->make(Schedule::class);
+                $schedule->command('saas:sync-custom-domains')
+                    ->everyTenMinutes()
+                    ->withoutOverlapping()
+                    ->runInBackground();
+            });
         }
     }
 }

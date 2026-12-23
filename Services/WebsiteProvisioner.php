@@ -2,6 +2,7 @@
 
 namespace Modules\SaasPanel\Services;
 
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use MicroweberPackages\User\Models\User;
 use Modules\Billing\Models\SubscriptionPlan;
@@ -293,6 +294,76 @@ class WebsiteProvisioner
         ])->save();
 
         return ['ok' => true, 'message' => __('Domain connected. Point an A record for :domain at your site, then give DNS a few minutes.', ['domain' => $domain])];
+    }
+
+    /**
+     * Flip a connected custom domain from "pending" to "active" once it is
+     * actually serving this site. Nothing else advances the status, so a
+     * scheduled command (saas:sync-custom-domains) calls this periodically.
+     *
+     * "Serving" means two independent signals agree:
+     *   1. DNS — the custom domain resolves to the SAME host IP as the SaaS
+     *      base domain (i.e. the customer pointed their A record at us), and
+     *   2. HTTP — a request to the domain returns a 2xx/3xx from that host
+     *      (the Virtualmin alias vhost is answering, not a parked page).
+     *
+     * Returns true only when it transitioned pending → active.
+     */
+    public function syncCustomDomainStatus(Website $website): bool
+    {
+        $domain = strtolower(trim((string) $website->custom_domain));
+        if ($domain === '' || (string) $website->custom_domain_status === 'active') {
+            return false;
+        }
+
+        $serverIp = $this->resolveHostIp($this->baseDomain());
+        $domainIp = $this->resolveHostIp($domain);
+
+        // Not pointed at us yet (NXDOMAIN returns the host unchanged, or it
+        // resolves somewhere else) — stay pending, try again next run.
+        if ($domainIp === null || $serverIp === null || $domainIp !== $serverIp) {
+            return false;
+        }
+
+        if (! $this->domainIsServing($domain)) {
+            return false;
+        }
+
+        $website->forceFill(['custom_domain_status' => 'active'])->save();
+
+        return true;
+    }
+
+    /** Resolve a hostname's IPv4, or null when it does not resolve. */
+    protected function resolveHostIp(string $host): ?string
+    {
+        $host = trim($host);
+        if ($host === '') {
+            return null;
+        }
+        $ip = gethostbyname($host);
+
+        // gethostbyname returns the input unchanged on failure.
+        return ($ip !== $host && filter_var($ip, FILTER_VALIDATE_IP)) ? $ip : null;
+    }
+
+    /** True when an HTTP(S) request to the domain is answered (2xx/3xx). */
+    protected function domainIsServing(string $domain): bool
+    {
+        try {
+            $resp = Http::timeout(8)
+                ->withOptions(['allow_redirects' => false, 'verify' => false])
+                ->get('https://' . $domain . '/');
+
+            return $resp->status() >= 200 && $resp->status() < 400;
+        } catch (\Throwable $e) {
+            return false;
+        }
+    }
+
+    protected function baseDomain(): string
+    {
+        return (string) config('saaspanel.base_domain', 'sites.microweber.page');
     }
 
     protected function normalizeCustomDomain(string $raw): string
