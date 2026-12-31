@@ -228,6 +228,20 @@ class TemplateCatalog
     }
 
     /**
+     * The curated template keys (FEATURED set plus the 'Base' blank starter),
+     * WITHOUT touching the filesystem — safe to call pre-boot (e.g. from a
+     * PHPUnit #[DataProvider], which runs before the app is booted). Use has()
+     * per-test to skip a curated key that is not actually installed in the
+     * current environment.
+     *
+     * @return array<int, string>
+     */
+    public static function curatedKeys(): array
+    {
+        return array_merge(array_keys(self::FEATURED), ['Base']);
+    }
+
+    /**
      * Web-served preview image for a template, or null when none exists so the
      * gallery can fall back to a generated gradient cover. Checks, in order:
      *   1. the published template screenshot at /templates/<lower>/screenshot.jpg
