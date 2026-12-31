@@ -1,7 +1,11 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Modules\SaasPanel\Http\Controllers\Api\WebsitesApiController;
 use Modules\SaasPanel\Http\Controllers\PublicCreateController;
+use Modules\SaasPanel\Http\Controllers\SiteSsoController;
+use Modules\SaasPanel\Livewire\BuildingSite;
+use Modules\SaasPanel\Livewire\CreateSite;
 use Modules\SaasPanel\Livewire\Projects;
 use Modules\SaasPanel\Livewire\SignIn;
 use Modules\SaasPanel\Livewire\SignUp;
@@ -35,7 +39,16 @@ Route::middleware('web')->group(function () {
     Route::get('/profile/register', fn () => redirect()->route('saas.auth.register'));
 
     Route::get('/create', [PublicCreateController::class, 'gallery'])->name('saas.create.gallery');
-    Route::get('/start-website/{template}', [PublicCreateController::class, 'start'])->name('saas.create.start');
+
+    /*
+     * Branded "create your website" step (full-page Livewire, SaaS brand chrome
+     * — NOT the Filament admin shell). This is the frontend funnel's create
+     * page: the gallery's "Use this template" lands here with the template
+     * preselected. Guests are bounced to the branded sign-up by the component
+     * and return here after auth. The Filament profile-panel Create-a-website
+     * page is kept as a user-panel page for signed-in account management.
+     */
+    Route::get('/start-website/{template}', CreateSite::class)->name('saas.create.start');
 
     /*
      * Custom-branded "Projects" dashboard — the signed-in customer's home,
@@ -50,4 +63,44 @@ Route::middleware('web')->group(function () {
      * bare /projects renders the dashboard.
      */
     Route::get('/projects', Projects::class)->name('saas.projects');
+
+    /*
+     * Just-in-time one-click SSO into a tenant site. The dashboard buttons link
+     * here (NOT to a pre-minted login_with_secret_key URL): the token is minted
+     * on the click, so it can't expire while the Projects page sits open. Owner-
+     * guarded in the controller (a site that isn't yours 404s).
+     */
+    Route::get('/projects/{website}/live-edit', [SiteSsoController::class, 'liveEdit'])->name('saas.site.liveedit');
+    Route::get('/projects/{website}/admin', [SiteSsoController::class, 'admin'])->name('saas.site.admin');
+
+    /*
+     * Manager-mediated SSO (alternative to the plugin-minted login_with_secret_key
+     * path): mints a one-time token recorded on the manager, then 302s the owner
+     * to the tenant's /login-with-token, which calls back verify-login-token.
+     */
+    Route::get('/projects/{website}/manager-login', [SiteSsoController::class, 'managerLogin'])->name('saas.site.manager-login');
+});
+
+/*
+ * Manager API consumed server-to-server by the SaasConnector module on each
+ * tenant site. No `web` group (no session/CSRF) — these are cross-site JSON
+ * callbacks authenticated by the one-time token / domain itself.
+ */
+Route::name('saas.api.websites.')
+    ->prefix('api/websites')
+    ->group(function () {
+        Route::get('website-info', [WebsitesApiController::class, 'websiteInfo'])->name('website-info');
+        Route::match(['get', 'post'], 'verify-login-token', [WebsitesApiController::class, 'verifyLoginToken'])->name('verify-login-token');
+        Route::post('validate-password-preview', [WebsitesApiController::class, 'validatePasswordPreview'])->name('validate-password-preview');
+    });
+
+/*
+ * Branded "creating your website" progress screen (full-page Livewire, SaaS
+ * brand chrome). Shown right after a free/instant create: it polls the build to
+ * active and, the moment the site is ready, auto-logs the owner into the new
+ * site's Live Edit. Owner-guarded by the component (a website that isn't yours
+ * bounces to /projects).
+ */
+Route::middleware('web')->group(function () {
+    Route::get('/building/{website}', BuildingSite::class)->name('saas.building');
 });

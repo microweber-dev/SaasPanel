@@ -1,4 +1,9 @@
 <div class="mwc-form-wrap">
+    <style>
+        .mwc-btn.mwc-btn-blue { background: #0d6efd; }
+        .mwc-btn.mwc-btn-blue:hover { background: #0b5ed7; }
+    </style>
+    @include('saaspanel::partials.picked-template')
     <div class="mwc-form-head">
         <h1>{{ __('Create your account') }}</h1>
         <p>{{ __('Start building your website — it only takes a minute.') }}</p>
@@ -61,7 +66,8 @@
             @error('captcha') <span class="mwc-error">{{ $message }}</span> @enderror
         </div>
 
-        <button type="submit" class="mwc-btn" style="margin-top:6px;" wire:loading.attr="disabled" wire:target="register">
+        {{-- Brand blue: the page's one submit action. --}}
+        <button type="submit" class="mwc-btn mwc-btn-blue" style="margin-top:6px;" wire:loading.attr="disabled" wire:target="register">
             <span wire:loading.remove wire:target="register">{{ __('Create account') }}</span>
             <span wire:loading wire:target="register">{{ __('Creating account…') }}</span>
         </button>

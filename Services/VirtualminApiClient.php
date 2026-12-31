@@ -164,6 +164,35 @@ class VirtualminApiClient
         }
     }
 
+    /**
+     * Apply a Microweber template + its default content to an existing install
+     * (prepared-pool sites are built blank, then retargeted at claim time).
+     * Returns true on success. Best-effort: the caller keeps the claimed site
+     * even if this fails, so an instant create is never blocked by a content
+     * import hiccup.
+     */
+    public function applyTemplate(string $domain, string $template, string $language = 'en'): bool
+    {
+        try {
+            $res = $this->http()->timeout(300)->post(
+                $this->base . '/api/domains/' . rawurlencode($domain) . '/apply-template',
+                ['template' => $template, 'language' => $language]
+            );
+
+            if (! $res->successful()) {
+                Log::warning("SaasPanel applyTemplate {$domain} -> {$template} returned HTTP " . $res->status() . ': ' . $res->body());
+
+                return false;
+            }
+
+            return true;
+        } catch (\Throwable $e) {
+            Log::warning('SaasPanel applyTemplate failed: ' . $e->getMessage());
+
+            return false;
+        }
+    }
+
     public function disableDomain(string $domain): bool
     {
         return $this->simplePost('/api/domains/' . rawurlencode($domain) . '/disable');

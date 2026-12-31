@@ -3,11 +3,13 @@
 namespace Modules\SaasPanel\Services;
 
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use MicroweberPackages\User\Models\User;
 use Modules\Billing\Models\SubscriptionPlan;
 use Modules\Order\Models\Order;
 use Modules\SaasPanel\Models\Website;
+use Modules\SaasPanel\Services\PreparedPool;
 
 /**
  * Orchestrates SaaS website creation: builds the free subdomain, calls the
@@ -29,7 +31,7 @@ class WebsiteProvisioner
     {
         $website = $this->makeWebsiteRow($data, Website::STATUS_BUILDING);
 
-        return $this->provisionWebsite($website, $data['plan'] ?? null);
+        return $this->provisionWebsite($website, $data['plan'] ?? null, (bool) ($data['default_content'] ?? true));
     }
 
     /**
@@ -59,7 +61,15 @@ class WebsiteProvisioner
 
         $website->forceFill(['status' => Website::STATUS_BUILDING, 'error_message' => null])->save();
 
-        $res = $this->api->createDomain($this->buildCreatePayload($website, $virtualminPlan));
+        // Build BLANK (no default content). Baking template/generic content into
+        // microweber:install runs the structure-restore against an incomplete
+        // mid-install schema (module migrations like media.is_synced_to_cdn not
+        // yet applied): the row insert throws, the restore transaction rolls back
+        // and leaves core tables (content, media) MISSING -> every page 500s. We
+        // import the chosen template on the fully-migrated blank DB once the site
+        // goes active (applyInstall -> maybeApplyTemplate), exactly like a
+        // prepared-pool claim.
+        $res = $this->api->createDomain($this->buildCreatePayload($website, $virtualminPlan, false));
         if (! $res['ok']) {
             return $this->fail($website, $this->createErrorMessage($res));
         }
@@ -72,7 +82,7 @@ class WebsiteProvisioner
      * the full provisioning poll. Used by background paths (the paid-order
      * listener, CLI) where blocking is acceptable.
      */
-    public function provisionWebsite(Website $website, ?string $virtualminPlan = null): Website
+    public function provisionWebsite(Website $website, ?string $virtualminPlan = null, bool $defaultContent = true): Website
     {
         if (! $this->api->isConfigured()) {
             return $this->fail($website, 'Virtualmin API is not configured (set SAAS_VIRTUALMIN_API_* in .env).');
@@ -80,7 +90,7 @@ class WebsiteProvisioner
 
         $website->forceFill(['status' => Website::STATUS_BUILDING, 'error_message' => null])->save();
 
-        $res = $this->api->createDomain($this->buildCreatePayload($website, $virtualminPlan));
+        $res = $this->api->createDomain($this->buildCreatePayload($website, $virtualminPlan, $defaultContent));
         if (! $res['ok']) {
             return $this->fail($website, $this->createErrorMessage($res));
         }
@@ -91,7 +101,7 @@ class WebsiteProvisioner
     /**
      * Build the Virtualmin create-domain payload for a website row.
      */
-    protected function buildCreatePayload(Website $website, ?string $virtualminPlan = null): array
+    protected function buildCreatePayload(Website $website, ?string $virtualminPlan = null, bool $defaultContent = true): array
     {
         $defaults = (array) config('saaspanel.defaults');
         $payload = [
@@ -102,6 +112,9 @@ class WebsiteProvisioner
             'db_driver' => $website->db_driver,
             'install_type' => $website->install_type,
             'language' => $defaults['language'] ?? 'en',
+            // Prepared-pool sites are built blank (no default content) so one
+            // site can be retargeted to any template at claim time.
+            'default_content' => $defaultContent,
         ];
         $plan = $virtualminPlan ?? ($defaults['plan'] ?? null);
         if (! empty($plan)) {
@@ -137,6 +150,12 @@ class WebsiteProvisioner
         ], $overrides);
 
         if ($this->planIsFree($plan)) {
+            // Instant path: hand out a ready prepared site when one is available.
+            $claimed = $this->claimPrepared($data);
+            if ($claimed) {
+                return ['website' => $claimed, 'requires_payment' => false];
+            }
+
             $website = $this->makeWebsiteRow($data, Website::STATUS_BUILDING);
             $this->startProvision($website);
 
@@ -185,6 +204,92 @@ class WebsiteProvisioner
         $website->forceFill(['order_id' => $order->id])->save();
 
         return $this->provisionWebsite($website);
+    }
+
+    /**
+     * Interactive customer create for the no-plan (free) flow: hand out a ready
+     * prepared site when one exists (instant, already active), otherwise fall
+     * back to the non-blocking async provision. Does NOT recurse into the pool
+     * builder (which calls provision() directly).
+     */
+    public function provisionForCustomer(array $data): Website
+    {
+        $claimed = $this->claimPrepared($data);
+        if ($claimed) {
+            return $claimed;
+        }
+
+        return $this->provisionAsync($data);
+    }
+
+    /**
+     * Try to claim a ready (blank) prepared site and apply the requested
+     * template + its default content to it. The pool is template-agnostic, so
+     * the chosen template is installed here rather than matched at claim.
+     * Returns null when prepared accounts are disabled or the pool is empty.
+     *
+     * Resilient: if the content apply fails, the claimed (active) site is still
+     * returned — an instant create is never blocked by a content-import hiccup;
+     * the owner lands on an active site and can retry the template from admin.
+     */
+    protected function claimPrepared(array $data): ?Website
+    {
+        $userId = $data['user_id'] ?? (function_exists('user_id') ? user_id() : null);
+        if (empty($userId)) {
+            return null;
+        }
+
+        $defaults = (array) config('saaspanel.defaults');
+        $template = $data['template'] ?? $defaults['template'] ?? 'Bootstrap';
+
+        $site = app(PreparedPool::class)->claim([
+            'user_id' => $userId,
+            'name' => $data['name'] ?? ($data['subdomain'] ?? null),
+            'subdomain' => $data['subdomain'] ?? null,
+            'subscription_plan_id' => $data['subscription_plan_id'] ?? null,
+            'template' => $template,
+        ]);
+
+        if (! $site) {
+            return null;
+        }
+
+        // Apply the chosen template + content in the BACKGROUND (after the HTTP
+        // response is flushed) so the create request returns instantly instead
+        // of blocking ~10s on the content import. The claimed pool site is
+        // already active+blank; we park it in TEMPLATING so the branded
+        // build-progress screen keeps polling until the apply flips it ACTIVE.
+        //
+        // NOTE: the queue is sync with no worker, so a queued job would run
+        // inline (no deferral). afterResponse() is what actually moves the work
+        // out of the request — it fires from the HTTP kernel's terminate().
+        $language = (string) ($defaults['language'] ?? 'en');
+        $site->forceFill(['status' => Website::STATUS_TEMPLATING])->save();
+
+        $api = $this->api;
+        $siteId = (int) $site->id;
+        $domain = (string) $site->domain;
+
+        dispatch(function () use ($api, $siteId, $domain, $template, $language) {
+            $applied = false;
+            try {
+                $applied = $api->applyTemplate($domain, $template, $language);
+            } catch (\Throwable $e) {
+                Log::warning("SaasPanel claimPrepared(async): applyTemplate threw for {$domain} ({$template}): " . $e->getMessage());
+            }
+            if (! $applied) {
+                Log::warning("SaasPanel claimPrepared(async): applyTemplate failed for {$domain} ({$template}); activating blank site.");
+            }
+            // Flip to active whether or not the apply succeeded: a content-import
+            // hiccup must never strand the customer on the loading screen — they
+            // land on an active (if blank) site and can retry the template from
+            // admin, matching the previous synchronous behaviour.
+            if ($fresh = Website::find($siteId)) {
+                $fresh->forceFill(['status' => Website::STATUS_ACTIVE])->save();
+            }
+        })->afterResponse();
+
+        return $site;
     }
 
     public function planIsFree(SubscriptionPlan $plan): bool
@@ -401,13 +506,74 @@ class WebsiteProvisioner
 
     protected function applyInstall(Website $website, array $install): void
     {
+        $wasActive = $website->isActive();
         $remoteStatus = (string) ($install['status'] ?? 'active');
+        $nowActive = $remoteStatus === 'active';
         $website->forceFill([
             'remote_installation_id' => $install['id'] ?? $website->remote_installation_id,
             'system_username' => $install['system_username'] ?? $website->system_username,
-            'status' => $remoteStatus === 'active' ? Website::STATUS_ACTIVE : $remoteStatus,
+            'status' => $nowActive ? Website::STATUS_ACTIVE : $remoteStatus,
             'error_message' => null,
         ])->save();
+
+        // On the building/pending -> active transition, finish the site.
+        // Runs once: on later refreshes the site is already active so
+        // $wasActive short-circuits.
+        if (! $wasActive && $nowActive) {
+            if ($website->is_prepared) {
+                // already a ready pool site; nothing to do
+            } elseif ($this->isPreparedOwnerSite($website)) {
+                // A blank pool site that finished building AFTER the fill's
+                // quick-peek (buildOne only flags sites active immediately).
+                // Flag it ready + hidden so it becomes claimable.
+                $website->forceFill(['is_prepared' => true, 'is_hidden' => 1])->save();
+            } else {
+                // Customer site: import the chosen template content onto the
+                // now fully-migrated blank DB (async sites are built blank).
+                $this->maybeApplyTemplate($website);
+            }
+        }
+    }
+
+    /**
+     * Is this row one of the prepared-accounts pool owner's blank sites?
+     */
+    protected function isPreparedOwnerSite(Website $website): bool
+    {
+        static $ownerId = null;
+        if ($ownerId === null) {
+            $username = (string) config('saaspanel.prepared.owner_username', '__prepared_accounts_owner__');
+            $ownerId = (int) (User::where('username', $username)->value('id') ?? 0);
+        }
+
+        return $ownerId > 0 && (int) $website->user_id === $ownerId;
+    }
+
+    /**
+     * Import the site's chosen template + default content via the manager's
+     * apply-template endpoint (mw:install-template-content on the tenant). No-op
+     * for blank/default sites. Best-effort: a content hiccup never un-activates
+     * the site.
+     */
+    protected function maybeApplyTemplate(Website $website): void
+    {
+        $template = (string) $website->template_name;
+        $defaultTpl = (string) (config('saaspanel.defaults.template') ?? 'Bootstrap');
+        if ($template === ''
+            || strcasecmp($template, $defaultTpl) === 0
+            || strcasecmp($template, 'bootstrap') === 0
+            || strcasecmp($template, 'default') === 0) {
+            return;
+        }
+        $language = (string) (config('saaspanel.defaults.language') ?? 'en');
+        try {
+            $applied = $this->api->applyTemplate($website->domain, $template, $language);
+            if (! $applied) {
+                Log::warning("SaasPanel applyInstall: applyTemplate failed for {$website->domain} ({$template}).");
+            }
+        } catch (\Throwable $e) {
+            Log::warning("SaasPanel applyInstall: applyTemplate threw for {$website->domain}: " . $e->getMessage());
+        }
     }
 
     protected function fail(Website $website, string $message): Website
@@ -462,5 +628,50 @@ class WebsiteProvisioner
         $url = $this->api->siteAdminLoginUrl($website->domain);
 
         return $url ?: $this->adminUrl($website);
+    }
+
+    /**
+     * One-click SSO straight into the tenant site's Live Edit. Mints a FRESH
+     * token (tokens may be single-use, so this must not share the one minted for
+     * the plain admin link) and appends a same-site `redirect` into /admin/live-edit,
+     * which the tenant honours after login. Falls back to the /admin login page's
+     * live-edit redirect if a token could not be minted.
+     *
+     * When $openAiChat is true the redirect carries `mw_ai_open=1`, which the
+     * Live Edit canvas (iframe-page.blade.php) reads to auto-open the AI chat
+     * sidebar on landing — so the owner lands ready to describe changes.
+     */
+    public function siteLiveEditLoginUrl(Website $website, bool $openAiChat = true, string $aiBuild = ''): ?string
+    {
+        $url = $this->siteLoginUrl($website);
+        if (! $url) {
+            return null;
+        }
+
+        $query = [];
+        if ($aiBuild !== '') {
+            // Seed the site's own AI agent with the customer's description so it
+            // starts building immediately on landing in Live Edit. We use the
+            // `mw_ai_prompt` hand-off (the same one the admin AI sidebar uses):
+            // Live Edit's iframe-page server-renders it into a `mw:ai-chat:open`
+            // dispatch that OPENS THE AI CHAT and auto-runs the prompt — NOT the
+            // Setup Wizard. Server-rendered so it survives the canvas `?url=`
+            // query rewrite and JS-bundle rebuilds.
+            $query['mw_ai_prompt'] = $aiBuild;
+            $query['mw_ai_mode'] = 'single';
+        } elseif ($openAiChat) {
+            // No build prompt: just open the AI chat so the owner lands ready to
+            // describe changes.
+            $query['mw_ai_open'] = '1';
+        }
+
+        $redirect = '/admin/live-edit';
+        if ($query) {
+            $redirect .= '?' . http_build_query($query);
+        }
+
+        $sep = str_contains($url, '?') ? '&' : '?';
+
+        return $url . $sep . 'redirect=' . rawurlencode($redirect);
     }
 }

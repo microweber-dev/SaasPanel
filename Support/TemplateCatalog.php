@@ -54,6 +54,70 @@ class TemplateCatalog
         'Freelancer' => ['Freelancer', 'A personal, confident template to present you and your services as a freelancer.'],
         'MobileApp' => ['App landing', 'A sleek product landing page to launch and promote your mobile app.'],
         'Tattoo' => ['Tattoo studio', 'A bold, high-contrast template for tattoo and piercing studios.'],
+        'Burger' => ['Burger & fast food', 'A juicy, appetising template for burger joints, diners and fast-food brands.'],
+        'CarServices' => ['Auto & garage', 'A rugged template for garages, mechanics and car-service businesses.'],
+        'Conference' => ['Conference & summit', 'A bold template for conferences and summits with agendas, speakers and tickets.'],
+        'Fitpower' => ['Gym & fitness', 'A high-energy template for gyms, trainers and fitness studios.'],
+        'Hospital' => ['Medical & clinic', 'A clean, reassuring template for clinics, hospitals and healthcare providers.'],
+        'OnlineLearning' => ['E-learning', 'A structured template for online courses, academies and e-learning platforms.'],
+        'ProteinStore' => ['Supplements store', 'A commerce-ready template for supplements, nutrition and fitness products.'],
+        'WebDesigner' => ['Web design studio', 'A sharp portfolio template for web designers, studios and digital agencies.'],
+        'Yummy' => ['Restaurant & food', 'A warm, tasteful template for restaurants, bistros and food brands.'],
+        'Art' => ['Art & gallery', 'An elegant template for artists, galleries and exhibitions.'],
+        'Bookstore' => ['Bookstore & library', 'A cozy template for bookshops, libraries and publishers.'],
+        'Business' => ['Business & company', 'A versatile corporate template for companies and service businesses.'],
+        'Crypto' => ['Crypto & Web3', 'A modern template for crypto projects, tokens and Web3 products.'],
+        'Floristry' => ['Florist & flowers', 'A delicate template for florists, flower shops and botanical brands.'],
+        'Green' => ['Eco & nature', 'A fresh, natural template for eco, sustainability and green brands.'],
+        'Guesthouse' => ['Guesthouse & B&B', 'A welcoming template for guesthouses, B&Bs and small hotels.'],
+        'HomeRestoration' => ['Home services', 'A dependable template for home-restoration, repair and renovation services.'],
+        'Hostel' => ['Hostel & backpacking', 'A friendly template for hostels, backpackers and budget stays.'],
+        'NetworkingSpace' => ['Coworking & spaces', 'A smart template for coworking spaces, hubs and communities.'],
+        'Nomad' => ['Travel & nomad', 'A wanderlust template for travel blogs, nomads and digital nomads.'],
+        'NotaryServices' => ['Legal & notary', 'A trustworthy template for notaries, lawyers and legal services.'],
+        'OfflineCash' => ['Finance & fintech', 'A confident template for finance, fintech and money services.'],
+        'PrivateSchool' => ['Private school', 'A polished template for private schools, colleges and academies.'],
+        'Simple' => ['Simple & minimal', 'A pared-back, minimal template that gets out of the way of your content.'],
+        'Theplace' => ['Venue & place', 'A stylish template for venues, places and local destinations.'],
+        'Tourism' => ['Tourism & travel', 'An inviting template for tourism boards, tours and destinations.'],
+        'Trading' => ['Trading & finance', 'A sharp template for trading, investing and financial services.'],
+        'Urban' => ['Urban & lifestyle', 'A contemporary template for urban, street and lifestyle brands.'],
+        'YogaStudio' => ['Yoga studio', 'A serene template for yoga studios, retreats and wellness coaches.'],
+        'Machine' => ['Industrial & machinery', 'A strong template for industry, manufacturing and machinery businesses.'],
+        'Mgviolinmaker' => ['Artisan & craft', 'A refined template for artisans, makers and craft workshops.'],
+        'Services' => ['Services & agency', 'A clean template for service businesses and agencies of any kind.'],
+        'Travel' => ['Travel agency', 'A vibrant template for travel agencies, tours and holiday packages.'],
+        'Veterinary' => ['Veterinary & pets', 'A caring template for vets, pet clinics and animal services.'],
+    ];
+
+    /**
+     * Browsing categories for the public gallery's filter chips (key => label,
+     * in display order). Purely presentational — never sent to provisioning.
+     */
+    private const CATEGORY_LABELS = [
+        'business' => 'Business',
+        'store' => 'Online store',
+        'food' => 'Food & drink',
+        'portfolio' => 'Portfolio & personal',
+        'health' => 'Health & beauty',
+        'education' => 'Education',
+        'travel' => 'Travel & stays',
+        'events' => 'Events',
+    ];
+
+    /** Template folder => category key. Unlisted folders fall under 'business'. */
+    private const CATEGORY_OF = [
+        'Shopmag' => 'store', 'ProteinStore' => 'store', 'Bookstore' => 'store', 'Floristry' => 'store',
+        'Coffeeshop' => 'food', 'Burger' => 'food', 'Yummy' => 'food',
+        'Photographer' => 'portfolio', 'Portfolio' => 'portfolio', 'Resume' => 'portfolio', 'Freelancer' => 'portfolio',
+        'WebDesigner' => 'portfolio', 'Art' => 'portfolio', 'Biolinks' => 'portfolio', 'Mgviolinmaker' => 'portfolio',
+        'Simple' => 'portfolio', 'Urban' => 'portfolio',
+        'Barbershop' => 'health', 'Beauty' => 'health', 'Yoga' => 'health', 'Fitpower' => 'health', 'Hospital' => 'health',
+        'YogaStudio' => 'health', 'Tattoo' => 'health', 'Veterinary' => 'health',
+        'School' => 'education', 'OnlineLearning' => 'education', 'PrivateSchool' => 'education',
+        'Guesthouse' => 'travel', 'Hostel' => 'travel', 'Nomad' => 'travel', 'Tourism' => 'travel', 'Travel' => 'travel',
+        'Theplace' => 'travel',
+        'Events' => 'events', 'Conference' => 'events',
     ];
 
     /** Brand-ish accents, cycled across the cards so the gallery stays on-palette. */
@@ -63,6 +127,8 @@ class TemplateCatalog
     private const BOILERPLATE = [
         'imported design template',
         'thin child of the base template',
+        'standalone child of the base template',
+        'child of the base template',
         'master template for microweber cms',
         'base template for microweber cms',
     ];
@@ -102,6 +168,7 @@ class TemplateCatalog
                 'tagline' => $tagline,
                 'description' => $desc,
                 'accent' => self::ACCENTS[$i % count(self::ACCENTS)],
+                'category' => self::CATEGORY_OF[$folder] ?? 'business',
             ];
             $i++;
         }
@@ -118,10 +185,30 @@ class TemplateCatalog
                 'tagline' => __('Start from scratch'),
                 'description' => __('A clean, minimal canvas on Microweber\'s core framework. Build exactly what you want, block by block.'),
                 'accent' => '#141019',
+                'category' => 'blank',
             ];
         }
 
         return self::$cache = $out;
+    }
+
+    /**
+     * Categories that actually have at least one installed template, in display
+     * order (key => translated label) — drives the gallery filter chips.
+     *
+     * @return array<string, string>
+     */
+    public static function categories(): array
+    {
+        $present = array_unique(array_column(self::all(), 'category'));
+        $out = [];
+        foreach (self::CATEGORY_LABELS as $key => $label) {
+            if (in_array($key, $present, true)) {
+                $out[$key] = __($label);
+            }
+        }
+
+        return $out;
     }
 
     /** Folder-name => label, for the Filament Select. */
@@ -164,6 +251,26 @@ class TemplateCatalog
         }
 
         return null;
+    }
+
+    /** Public-relative folder holding generated gallery thumbnails. */
+    public const THUMB_DIR = 'userfiles/template-previews/thumbs';
+
+    /**
+     * Lightweight card thumbnail for a template: the generated 640 px thumb
+     * (php artisan saas:template-thumbs) when present, cache-busted by mtime,
+     * otherwise the full-size preview. Use this anywhere the image is shown
+     * small — the raw screenshots are full-page captures of up to ~1 MB.
+     */
+    public static function thumbUrl(string $key): ?string
+    {
+        $rel = self::THUMB_DIR . '/' . strtolower($key) . '.jpg';
+        $path = public_path($rel);
+        if (is_file($path)) {
+            return '/' . $rel . '?v=' . filemtime($path);
+        }
+
+        return self::previewUrl($key);
     }
 
     /** Template source roots scanned for installed folders. */

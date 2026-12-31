@@ -119,6 +119,12 @@
             .mwc-wrap { padding: 24px 16px 56px; }
         }
     </style>
+    @include('saaspanel::partials.flow-styles')
+    <style>
+        .mwc-topbar .mwc-cta { min-height: 44px; padding: 0 18px; font-size: 14.5px; border-radius: 11px; box-shadow: none; }
+        .mwc-menu a, .mwc-menu button { min-height: 44px; }
+        @media (max-width: 640px) { .mwc-topbar .mwc-cta { padding: 0 13px; } }
+    </style>
     @livewireStyles
     @stack('styles')
 </head>
@@ -133,10 +139,16 @@
                 @endif
             </a>
             <div class="mwc-top-right">
-                <a class="mwc-btn" href="/create">
-                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 3.3v9.4M3.3 8h9.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-                    <span class="mwc-btn-label">{{ __('Create a website') }}</span>
-                </a>
+                {{-- Hidden on the create / building steps themselves, where it would
+                     compete with (or lead away from) the step's own primary action. --}}
+                @unless ($hideCreateCta ?? false)
+                    <a class="mwc-cta mwc-cta-primary" href="{{ route('saas.create.gallery') }}" aria-label="{{ __('Create a website') }}">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 3.3v9.4M3.3 8h9.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                        <span class="mwc-btn-label">{{ __('Create a website') }}</span>
+                    </a>
+                @else
+                    <a class="mwc-cta mwc-cta-ghost" href="{{ route('saas.projects') }}">{{ __('My websites') }}</a>
+                @endunless
                 <div class="mwc-user" x-data="{ open: false }" @keydown.escape.window="open = false" @click.outside="open = false">
                     <button type="button" class="mwc-user-btn" @click="open = !open" :aria-expanded="open.toString()" aria-haspopup="true">
                         <span class="mwc-avatar">{{ $initial }}</span>

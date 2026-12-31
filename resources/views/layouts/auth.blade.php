@@ -146,6 +146,10 @@
         .mwc-captcha-box img { height: 48px; width: auto; border: 1px solid var(--mwc-field-line); border-radius: 10px; cursor: pointer; background: #fff; }
         .mwc-captcha-box .mwc-input { flex: 1; }
 
+        /* Inline "Sign in" / "Create an account" switch link: 44px hit area. */
+        .mwc-switch a { display: inline-block; padding: 14px 4px; margin: -14px 0; }
+        .mwc-pane-top { gap: 12px; }
+        .mwc-switch { text-align: right; }
         @media (max-width: 880px) {
             .mwc-auth { grid-template-columns: 1fr; }
             .mwc-hero { display: none; }

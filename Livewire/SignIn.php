@@ -55,8 +55,9 @@ class SignIn extends Component
         }
 
         if (auth()->check()) {
-            // Land on the custom-branded projects dashboard.
-            return $this->redirect('/projects', navigate: false);
+            // Honour a remembered destination (e.g. the branded create page a
+            // guest was sent here from); otherwise the branded projects dashboard.
+            return $this->redirect(session()->pull('url.intended', '/projects'), navigate: false);
         }
 
         throw ValidationException::withMessages([

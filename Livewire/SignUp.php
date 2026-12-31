@@ -79,7 +79,9 @@ class SignUp extends Component
         // The register flow logs the user in when no approval/verification is
         // required. Confirm an authenticated session, then head to the picker.
         if (auth()->check()) {
-            return $this->redirect('/create', navigate: false);
+            // Honour a remembered destination (e.g. the branded create page a
+            // guest picked a template on); otherwise the template gallery.
+            return $this->redirect(session()->pull('url.intended', '/create'), navigate: false);
         }
 
         // No session (e.g. email verification / admin approval required): still a

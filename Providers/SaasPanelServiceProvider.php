@@ -6,14 +6,19 @@ use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\ServiceProvider;
 use Livewire\Livewire;
 use MicroweberPackages\FilamentRegistry\Facades\FilamentRegistry;
+use Modules\SaasPanel\Console\Commands\BuildTemplateThumbsCommand;
 use Modules\SaasPanel\Console\Commands\CreateWebsiteCommand;
+use Modules\SaasPanel\Console\Commands\FillPreparedAccountsCommand;
 use Modules\SaasPanel\Console\Commands\SyncCustomDomainsCommand;
+use Modules\SaasPanel\Console\Commands\SyncBuildingSitesCommand;
+use Modules\SaasPanel\Livewire\BuildingSite;
 use Modules\SaasPanel\Livewire\Projects;
 use Modules\SaasPanel\Livewire\SignIn;
 use Modules\SaasPanel\Livewire\SignUp;
 use Modules\SaasPanel\Filament\Customer\Pages\BuildingWebsite;
 use Modules\SaasPanel\Filament\Customer\Pages\CreateWebsite;
 use Modules\SaasPanel\Filament\Customer\Pages\MyWebsites;
+use Modules\SaasPanel\Services\PreparedPool;
 use Modules\SaasPanel\Services\VirtualminApiClient;
 use Modules\SaasPanel\Services\WebsiteProvisioner;
 
@@ -25,6 +30,7 @@ class SaasPanelServiceProvider extends ServiceProvider
 
         $this->app->singleton(VirtualminApiClient::class, fn () => new VirtualminApiClient());
         $this->app->singleton(WebsiteProvisioner::class, fn ($app) => new WebsiteProvisioner($app->make(VirtualminApiClient::class)));
+        $this->app->singleton(PreparedPool::class, fn ($app) => new PreparedPool($app->make(WebsiteProvisioner::class)));
 
         // Provision a website when a hosting order is paid.
         $this->app->register(SaasPanelEventServiceProvider::class);
@@ -51,11 +57,15 @@ class SaasPanelServiceProvider extends ServiceProvider
         Livewire::component('saas-sign-in', SignIn::class);
         Livewire::component('saas-sign-up', SignUp::class);
         Livewire::component('saas-projects', Projects::class);
+        Livewire::component('saas-building', BuildingSite::class);
 
         if ($this->app->runningInConsole()) {
             $this->commands([
                 CreateWebsiteCommand::class,
                 SyncCustomDomainsCommand::class,
+                SyncBuildingSitesCommand::class,
+                FillPreparedAccountsCommand::class,
+                BuildTemplateThumbsCommand::class,
             ]);
 
             // Advance connected custom domains pending → active once the
@@ -66,6 +76,15 @@ class SaasPanelServiceProvider extends ServiceProvider
                     ->everyTenMinutes()
                     ->withoutOverlapping()
                     ->runInBackground();
+
+                // Keep the prepared-accounts pool topped up (each tick builds at
+                // most fill_batch sites and no-ops when the pool is full).
+                if (config('saaspanel.prepared.enabled', true)) {
+                    $schedule->command('saas:prepared-accounts:fill')
+                        ->everyFiveMinutes()
+                        ->withoutOverlapping()
+                        ->runInBackground();
+                }
             });
         }
     }

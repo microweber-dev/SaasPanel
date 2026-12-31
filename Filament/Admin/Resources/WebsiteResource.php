@@ -145,6 +145,21 @@ class WebsiteResource extends Resource
             ->defaultSort('created_at', 'desc');
     }
 
+    /**
+     * The main list is customer websites only — unclaimed prepared pool sites
+     * live under their own "Prepared Accounts" resource.
+     */
+    public static function getEloquentQuery(): \Illuminate\Database\Eloquent\Builder
+    {
+        $query = parent::getEloquentQuery();
+
+        if (\Illuminate\Support\Facades\Schema::hasColumn('websites', 'is_prepared')) {
+            $query->where('is_prepared', false);
+        }
+
+        return $query;
+    }
+
     public static function templateOptions(): array
     {
         $templates = ['Base', 'Bootstrap', 'Big', 'Beauty', 'Dream', 'Fitpower', 'Burger', 'Flower'];

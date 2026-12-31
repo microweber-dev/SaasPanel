@@ -1,4 +1,5 @@
 <div class="mwc-form-wrap">
+    @include('saaspanel::partials.picked-template', ['next' => __('Sign in and we will set up your website next.')])
     <div class="mwc-form-head">
         <h1>{{ __('Welcome back') }}</h1>
         <p>{{ __('Sign in to manage your websites.') }}</p>

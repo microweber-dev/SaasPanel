@@ -82,52 +82,97 @@ class CreateWebsite extends Page implements HasForms
             ? $requested
             : (string) (config('saaspanel.defaults.template') ?: 'Bootstrap');
 
+        // Pre-fill a name + a free, available address (same as the branded
+        // funnel) so the form can be submitted as-is. Everything stays editable.
+        $label = (string) (\Modules\SaasPanel\Support\TemplateCatalog::all()[$template]['label'] ?? $template);
+        $seed = $template === 'Base' ? 'my-site' : $label;
+
         $this->form->fill([
+            'name' => $template === 'Base' ? __('My website') : $label,
+            'subdomain' => $this->generateAvailableSubdomain($seed),
             'template' => $template,
             'plan' => 'free',
         ]);
     }
 
+    /** A free, currently-available subdomain: slug of the seed + a short random suffix. */
+    protected function generateAvailableSubdomain(string $seed): string
+    {
+        $base = trim(substr($this->sanitize($seed), 0, 24), '-') ?: 'my-site';
+        $baseDomain = (string) config('saaspanel.base_domain');
+
+        for ($i = 0; $i < 25; $i++) {
+            $candidate = $base . '-' . random_int(1000, 9999);
+            if (! Website::query()->where('domain', $candidate . '.' . $baseDomain)->exists()) {
+                return $candidate;
+            }
+        }
+
+        return $base . '-' . substr(md5(uniqid('', true)), 0, 6);
+    }
+
     public function form(Schema $schema): Schema
     {
+        $planOptions = $this->planOptions();
+
         return $schema
             ->components([
-                Section::make(__('Your new website'))
-                    ->description(__('Choose a name and a free address. You can connect a custom domain later.'))
+                Section::make(__('Name and address'))
+                    ->description(__('Filled in for you — change them if you like. You can rename the site or connect your own domain any time.'))
                     ->schema([
                         TextInput::make('name')
                             ->label(__('Website name'))
                             ->maxLength(191)
-                            ->placeholder(__('My awesome website')),
+                            ->placeholder(__('e.g. Bella Pizza')),
                         TextInput::make('subdomain')
-                            ->label(__('Address'))
+                            ->label(__('Web address'))
                             ->required()
                             ->maxLength(63)
                             ->suffix('.' . (string) config('saaspanel.base_domain'))
-                            ->helperText(__('Lowercase letters, numbers and dashes only.'))
+                            ->helperText(__('Lowercase letters, numbers and dashes. Free, with HTTPS.'))
                             ->rule('regex:/^[a-z0-9][a-z0-9-]*[a-z0-9]$/')
-                            ->extraInputAttributes(['style' => 'text-transform:lowercase'])
+                            ->validationMessages([
+                                'regex' => __('Use at least 2 characters: lowercase letters, numbers and dashes.'),
+                            ])
+                            ->extraInputAttributes(['style' => 'text-transform:lowercase', 'autocapitalize' => 'none', 'spellcheck' => 'false'])
                             ->live(onBlur: true)
                             ->afterStateUpdated(fn ($state, callable $set) => $set('subdomain', $this->sanitize((string) $state))),
+                    ])
+                    ->columns(['md' => 2]),
+                Section::make(__('Template'))
+                    ->description(__('Your starting design, with ready-made pages. Everything can be changed later.'))
+                    ->schema([
                         Select::make('template')
                             ->label(__('Template'))
                             ->options($this->templateOptions())
                             ->required()
+                            ->searchable()
+                            ->selectablePlaceholder(false)
                             ->native(false),
+                        // Only worth asking when there is a real choice: with
+                        // just the free plan available the field is hidden and
+                        // 'free' is submitted.
                         Select::make('plan')
                             ->label(__('Plan'))
-                            ->options($this->planOptions())
+                            ->options($planOptions)
                             ->default('free')
                             ->required()
+                            ->selectablePlaceholder(false)
                             ->native(false)
-                            ->helperText(__('Free plans are created instantly. Paid plans continue to checkout.')),
+                            ->visible(count($planOptions) > 1)
+                            ->helperText(__('Free is created instantly. Paid plans continue to secure checkout.')),
+                    ])
+                    ->columns(['md' => count($planOptions) > 1 ? 2 : 1]),
+                Section::make(__('Build it with AI (optional)'))
+                    ->description(__('Describe your website and the AI assistant builds the pages when the editor opens. Leave empty to start from the template as it is.'))
+                    ->schema([
                         Textarea::make('ai_prompt')
-                            ->label(__('Describe your website (optional)'))
+                            ->label(__('Describe your website'))
                             ->placeholder(__('e.g. a cozy pizza restaurant in Chicago with a menu, gallery and contact page'))
                             ->rows(3)
-                            ->maxLength(1000)
-                            ->helperText(__('Leave empty for a plain starter. If you describe it, we open your new site and its AI assistant builds it for you.')),
-                    ]),
+                            ->maxLength(1000),
+                    ])
+                    ->collapsible(),
             ])
             ->statePath('data');
     }
@@ -155,10 +200,16 @@ class CreateWebsite extends Page implements HasForms
 
         foreach ($plans as $plan) {
             $price = (float) ($plan->price ?? 0);
-            $label = $plan->name . ($price > 0
-                ? ' — ' . (currency_symbol() ?: '$') . number_format($price, 2)
-                : ' — ' . __('Free'));
-            $options[(string) $plan->id] = $label;
+            // A zero-price hosting plan is the same offer as 'free' — listing it
+            // would show the customer two indistinguishable "Free" choices.
+            if ($price <= 0) {
+                continue;
+            }
+
+            $formatted = function_exists('currency_format')
+                ? (string) currency_format($price)
+                : (currency_symbol() ?: '$') . number_format($price, 2);
+            $options[(string) $plan->id] = $plan->name . ' — ' . $formatted;
         }
 
         return $options;
@@ -192,11 +243,9 @@ class CreateWebsite extends Page implements HasForms
         $baseDomain = (string) config('saaspanel.base_domain');
         $fqdn = $subdomain . '.' . $baseDomain;
         if (Website::query()->where('domain', $fqdn)->exists()) {
-            Notification::make()
-                ->title(__('That address is taken'))
-                ->body(__('Please choose a different address.'))
-                ->danger()
-                ->send();
+            // Field-level error (stays next to the input) rather than a toast
+            // that disappears while the customer is still fixing the address.
+            $this->addError('data.subdomain', __('That address is taken. Please choose a different address.'));
 
             return null;
         }
@@ -211,11 +260,11 @@ class CreateWebsite extends Page implements HasForms
 
         $aiPrompt = trim((string) ($data['ai_prompt'] ?? ''));
 
-        // No subscription plan selected: provision a free site. Non-blocking —
-        // the create-domain call fires, then we hand off to the build-progress
-        // screen (or straight into Live Edit for an AI build).
+        // No subscription plan selected: hand out a ready prepared site when one
+        // exists (instant, already active) — otherwise non-blocking async
+        // provision + hand off to the build-progress screen.
         if ($planKey === 'free' || $planKey === '') {
-            $website = $provisioner->provisionAsync(array_merge([
+            $website = $provisioner->provisionForCustomer(array_merge([
                 'subdomain' => $subdomain,
                 'user_id' => $user->id,
             ], $overrides));
@@ -269,12 +318,16 @@ class CreateWebsite extends Page implements HasForms
             return redirect(MyWebsites::getUrl());
         }
 
-        // AI build requested: SSO the owner straight into their new site's Live
-        // Edit, pre-seeded with the prompt, so the site's own AI agent builds it.
-        // Not gated on isActive(): provisioning often returns while the remote
-        // "active" flag still lags behind a site that is already web-reachable,
-        // and by the time the browser follows the SSO redirect the install is up.
+        // AI build requested. The branded building screen owns the AI hand-off: it waits for the
+        // site to be active, then SSOs into Live Edit with the prompt in the
+        // param the editor actually reads (and opens the AI chat). The direct
+        // aiBuildRedirectUrl() jump below predates that and is kept only as a
+        // fallback for installs without the branded route.
         if ($aiPrompt !== '') {
+            if (\Illuminate\Support\Facades\Route::has('saas.building')) {
+                return redirect()->route('saas.building', ['website' => $website->id, 'ai_build' => $aiPrompt]);
+            }
+
             $url = $this->aiBuildRedirectUrl($website, $aiPrompt);
             if ($url) {
                 return redirect($url);

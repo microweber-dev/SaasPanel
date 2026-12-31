@@ -163,6 +163,9 @@ class Projects extends Component
         return view('saaspanel::livewire.projects', [
             'websites' => $websites,
             'hasBuilding' => $hasBuilding,
+            // SEPARATE token mints per destination (tokens may be single-use):
+            // Live Edit is the primary one-click SSO; Admin is the plain /admin SSO.
+            'liveEditUrlFor' => fn (Website $w) => $provisioner->siteLiveEditLoginUrl($w),
             'adminUrlFor' => fn (Website $w) => $provisioner->siteLoginUrl($w),
             'connectSite' => $connectSite,
             'serverIp' => $serverIp,
