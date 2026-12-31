@@ -203,13 +203,26 @@
             @endunless
 
             <div class="mwc-actions">
-                <button type="submit" class="mwc-cta mwc-cta-primary mwc-cta-lg" wire:loading.attr="disabled" wire:target="create">
-                    <span wire:loading.remove wire:target="create">
+                {{-- `submitted` latches on click so the busy state survives the fast claim
+                     (provisioning is deferred to after-response now, so `create` returns in
+                     ~50ms). Phase 1 = "Creating…" while the Livewire request is in flight;
+                     phase 2 = "Redirecting…" once it returns a redirect and the browser is
+                     navigating to the build-progress screen — so the button never reverts to
+                     its idle label mid-redirect. --}}
+                <button type="submit" class="mwc-cta mwc-cta-primary mwc-cta-lg"
+                        x-data="{ submitted: false }" x-on:click="submitted = true"
+                        wire:loading.attr="disabled" wire:target="create">
+                    {{-- idle --}}
+                    <span x-show="!submitted" wire:loading.remove wire:target="create">
                         {{ $plan === 'free' ? __('Create my website') : __('Continue to checkout') }}
                     </span>
-                    <svg wire:loading.remove wire:target="create" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                    <svg wire:loading wire:target="create" class="mwc-spin" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3a9 9 0 109 9" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
-                    <span wire:loading wire:target="create">{{ __('Creating your website…') }}</span>
+                    <svg x-show="!submitted" wire:loading.remove wire:target="create" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    {{-- busy spinner (creating or redirecting) --}}
+                    <svg x-show="submitted" x-cloak class="mwc-spin" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3a9 9 0 109 9" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+                    {{-- phase 1: request in flight --}}
+                    <span x-show="submitted" x-cloak wire:loading wire:target="create">{{ __('Creating your website…') }}</span>
+                    {{-- phase 2: request returned a redirect, navigating to the build screen --}}
+                    <span x-show="submitted" x-cloak wire:loading.remove wire:target="create">{{ __('Redirecting…') }}</span>
                 </button>
                 <span class="mwc-actions-note" wire:loading.remove wire:target="create">{{ __('Ready in about a minute') }}</span>
                 <a class="mwc-cancel" href="{{ route('saas.projects') }}">{{ __('Cancel') }}</a>

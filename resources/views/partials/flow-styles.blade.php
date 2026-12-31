@@ -82,6 +82,15 @@
     .mwc-notice.is-info { background: var(--mwc-primary-soft); color: #0a4fb8; border-color: #cfe2ff; }
     .mwc-notice.is-ok { background: var(--mwc-success-soft); color: var(--mwc-success); border-color: #c5ecd8; }
 
+    /* Hide Alpine-gated nodes until Alpine evaluates x-show (prevents the
+       submitted/busy button labels flashing on first paint). */
+    [x-cloak] { display: none !important; }
+
+    /* Submit-button busy spinner (used by the create CTA while the site is
+       provisioning and then redirecting). */
+    .mwc-spin { animation: mwc-spin 0.7s linear infinite; }
+    @keyframes mwc-spin { to { transform: rotate(360deg); } }
+
     @media (prefers-reduced-motion: reduce) {
         *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
     }
