@@ -441,7 +441,7 @@ class WebsiteProvisioner
             'user_id' => $data['user_id'] ?? (function_exists('user_id') ? user_id() : null),
             'subscription_plan_id' => $data['subscription_plan_id'] ?? null,
             'template_name' => $data['template'] ?? $defaults['template'] ?? 'Bootstrap',
-            'db_driver' => $data['db_driver'] ?? $defaults['db_driver'] ?? 'mysql',
+            'db_driver' => $data['db_driver'] ?? $defaults['db_driver'] ?? 'sqlite',
             'install_type' => $data['install_type'] ?? $defaults['install_type'] ?? 'symlink',
             'admin_username' => 'admin',
             'admin_email' => 'admin@' . $domain,

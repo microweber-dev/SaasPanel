@@ -71,8 +71,8 @@ class WebsiteResource extends Resource
                         ->searchable(),
                     Forms\Components\Select::make('db_driver')
                         ->label('Database')
-                        ->options(['mysql' => 'MySQL', 'sqlite' => 'SQLite'])
-                        ->default(config('saaspanel.defaults.db_driver', 'mysql')),
+                        ->options(['sqlite' => 'SQLite', 'mysql' => 'MySQL'])
+                        ->default(config('saaspanel.defaults.db_driver', 'sqlite')),
                     Forms\Components\Select::make('install_type')
                         ->label('Install type')
                         ->options(['symlink' => 'Symlink (shared core)', 'standalone' => 'Standalone'])
