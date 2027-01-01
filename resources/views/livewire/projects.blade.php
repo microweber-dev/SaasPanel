@@ -17,6 +17,13 @@
         .mwc-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; margin-bottom: 26px; }
         .mwc-head h1 { font-size: clamp(26px, 3vw, 34px); font-weight: 800; letter-spacing: -0.03em; margin: 0 0 6px; }
         .mwc-head p { margin: 0; font-size: 15px; color: var(--mwc-muted); }
+        .mwc-head-link {
+            display: inline-flex; align-items: center; gap: 7px; white-space: nowrap;
+            font-size: 14px; font-weight: 600; color: var(--mwc-primary);
+            text-decoration: none; padding: 9px 14px; border-radius: 10px;
+            border: 1px solid var(--mwc-line); background: #fff; transition: border-color .15s ease, background .15s ease;
+        }
+        .mwc-head-link:hover { border-color: var(--mwc-field-line); background: #faf6fc; }
 
         .mwc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; }
 
@@ -181,6 +188,10 @@
                 @endif
             </p>
         </div>
+        <a class="mwc-head-link" href="{{ route('saas.projects.plans') }}">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 9h18M7 3v2M17 3v2M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="1.5"/></svg>
+            {{ __('Plans & pricing') }}
+        </a>
     </div>
 
     {{-- Outcome of the create step (e.g. provisioning failed, or reserved pending checkout). --}}

@@ -72,6 +72,15 @@ Route::middleware('web')->group(function () {
     Route::get('/projects', Projects::class)->name('saas.projects');
 
     /*
+     * Legacy "Plans" link from the original microweber.com customer panel
+     * (/projects/plans). The full plan tiers + pricing live on the canonical,
+     * already-populated marketing pricing page ("Prices", /pricing), so resolve
+     * the old path there instead of 404ing. Kept outside any component so it
+     * always resolves for signed-in and guest visitors alike.
+     */
+    Route::get('/projects/plans', fn () => redirect('/pricing'))->name('saas.projects.plans');
+
+    /*
      * Just-in-time one-click SSO into a tenant site. The dashboard buttons link
      * here (NOT to a pre-minted login_with_secret_key URL): the token is minted
      * on the click, so it can't expire while the Projects page sits open. Owner-
