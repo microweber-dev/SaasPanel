@@ -209,8 +209,17 @@
                      phase 2 = "Redirecting…" once it returns a redirect and the browser is
                      navigating to the build-progress screen — so the button never reverts to
                      its idle label mid-redirect. --}}
+                {{-- `:disabled="submitted"` keeps the button inert from the first click
+                     THROUGH the redirect — `wire:loading` alone clears the instant the
+                     ~50ms `create` request returns (provisioning is deferred to
+                     after-response), re-enabling the button during the navigation window
+                     so it could be clicked a second time → a duplicate site. The server
+                     dispatches `create-failed` on a validation error so the button
+                     re-enables for a retry (no redirect happens in that case). --}}
                 <button type="submit" class="mwc-cta mwc-cta-primary mwc-cta-lg"
                         x-data="{ submitted: false }" x-on:click="submitted = true"
+                        x-bind:disabled="submitted"
+                        x-on:create-failed.window="submitted = false"
                         wire:loading.attr="disabled" wire:target="create">
                     {{-- idle --}}
                     <span x-show="!submitted" wire:loading.remove wire:target="create">

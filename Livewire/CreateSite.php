@@ -178,20 +178,28 @@ class CreateSite extends Component
 
         $this->subdomain = $this->sanitize($this->subdomain);
 
-        $this->validate([
-            'subdomain' => ['required', 'regex:/^[a-z0-9][a-z0-9-]*[a-z0-9]$/'],
-            'template' => ['required'],
-        ], [
-            'subdomain.required' => __('Please enter a valid address.'),
-            'subdomain.regex' => __('Use lowercase letters, numbers and dashes only.'),
-        ]);
-
-        $baseDomain = (string) config('saaspanel.base_domain');
-        $fqdn = $this->subdomain . '.' . $baseDomain;
-        if (Website::query()->where('domain', $fqdn)->exists()) {
-            throw ValidationException::withMessages([
-                'subdomain' => __('That address is taken. Please choose a different address.'),
+        // Any user-correctable validation error must re-enable the submit button
+        // (the view latches it disabled on click to prevent a double-submit, and
+        // only a redirect would otherwise clear that latch). Signal the client.
+        try {
+            $this->validate([
+                'subdomain' => ['required', 'regex:/^[a-z0-9][a-z0-9-]*[a-z0-9]$/'],
+                'template' => ['required'],
+            ], [
+                'subdomain.required' => __('Please enter a valid address.'),
+                'subdomain.regex' => __('Use lowercase letters, numbers and dashes only.'),
             ]);
+
+            $baseDomain = (string) config('saaspanel.base_domain');
+            $fqdn = $this->subdomain . '.' . $baseDomain;
+            if (Website::query()->where('domain', $fqdn)->exists()) {
+                throw ValidationException::withMessages([
+                    'subdomain' => __('That address is taken. Please choose a different address.'),
+                ]);
+            }
+        } catch (ValidationException $e) {
+            $this->dispatch('create-failed');
+            throw $e;
         }
 
         $overrides = [
@@ -217,6 +225,7 @@ class CreateSite extends Component
 
         $plan = SubscriptionPlan::find($planKey);
         if (! $plan || ! $provisioner->isHostingPlan($plan)) {
+            $this->dispatch('create-failed');
             throw ValidationException::withMessages(['plan' => __('Invalid plan selected.')]);
         }
 
