@@ -31,12 +31,18 @@ Route::middleware('web')->group(function () {
      * Send the generic Filament profile-panel auth screens to the custom
      * branded pages. SaasPanel's routes load AFTER the profile panel's, and
      * Laravel's RouteCollection is last-wins per method+URI, so these override
-     * filament.profile.auth.login / .register. Includes Filament's own
-     * "please sign in" redirect, so unauthenticated visitors always land on
-     * the custom pages.
+     * filament.profile.auth.login / .register. We MUST re-apply the Filament
+     * route NAMES here: a URI override alone leaves these routes unnamed, so
+     * route('filament.profile.auth.login') — used by Filament's own
+     * "please sign in" redirect AND by the password-reset page's "back to
+     * sign in" link — would throw "Route not defined" and 500. Naming the
+     * redirects repoints those names at the branded pages (the intended
+     * behaviour) instead of dropping them.
      */
-    Route::get('/profile/login', fn () => redirect()->route('saas.auth.login'));
-    Route::get('/profile/register', fn () => redirect()->route('saas.auth.register'));
+    Route::get('/profile/login', fn () => redirect()->route('saas.auth.login'))
+        ->name('filament.profile.auth.login');
+    Route::get('/profile/register', fn () => redirect()->route('saas.auth.register'))
+        ->name('filament.profile.auth.register');
 
     Route::get('/create', [PublicCreateController::class, 'gallery'])->name('saas.create.gallery');
 
