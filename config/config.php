@@ -38,5 +38,10 @@ return [
     // Interactive (provisionAsync) path: short in-request "quick peek" so an
     // install that is already reachable feels instant, otherwise we return and
     // let the client-side BuildingWebsite progress screen poll to completion.
-    'provision_quick_peek_seconds' => (int) env('SAAS_PROVISION_QUICK_PEEK_SECONDS', 8),
+    // Seconds the interactive create request waits on a just-fired live build
+    // before returning "building" for the progress screen to finish. Kept short:
+    // the branded build screen now streams the build to active over SSE, so the
+    // create request must not block (especially under mod_fcgid, where it can't
+    // truly defer work). The common path claims a ready prepared site instead.
+    'provision_quick_peek_seconds' => (int) env('SAAS_PROVISION_QUICK_PEEK_SECONDS', 2),
 ];

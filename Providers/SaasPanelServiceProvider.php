@@ -9,6 +9,7 @@ use MicroweberPackages\FilamentRegistry\Facades\FilamentRegistry;
 use Modules\SaasPanel\Console\Commands\BuildTemplateThumbsCommand;
 use Modules\SaasPanel\Console\Commands\CreateWebsiteCommand;
 use Modules\SaasPanel\Console\Commands\FillPreparedAccountsCommand;
+use Modules\SaasPanel\Console\Commands\FinalizeClaimCommand;
 use Modules\SaasPanel\Console\Commands\SyncCustomDomainsCommand;
 use Modules\SaasPanel\Console\Commands\SyncBuildingSitesCommand;
 use Modules\SaasPanel\Livewire\BuildingSite;
@@ -65,6 +66,7 @@ class SaasPanelServiceProvider extends ServiceProvider
                 SyncCustomDomainsCommand::class,
                 SyncBuildingSitesCommand::class,
                 FillPreparedAccountsCommand::class,
+                FinalizeClaimCommand::class,
                 BuildTemplateThumbsCommand::class,
             ]);
 

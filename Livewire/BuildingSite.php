@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Schema;
 use Livewire\Component;
 use Modules\SaasPanel\Models\Website;
+use Modules\SaasPanel\Services\BuildProgress;
 use Modules\SaasPanel\Services\WebsiteProvisioner;
 
 /**
@@ -80,7 +81,11 @@ class BuildingSite extends Component
         $this->aiPrompt = trim((string) request()->query('ai_build', ''));
 
         $this->websiteId = $site->id;
-        $this->startedAt = $site->created_at ? (int) $site->created_at->getTimestamp() : time();
+        // A CLAIMED prepared site has an OLD created_at (pool-build date); its
+        // real build started at claim ≈ now, so start the clock now when
+        // created_at is stale (>5 min) rather than flagging it "slow" instantly.
+        $createdTs = $site->created_at ? (int) $site->created_at->getTimestamp() : time();
+        $this->startedAt = (time() - $createdTs) > 300 ? time() : $createdTs;
         $this->hydrateFrom($site);
     }
 
@@ -91,30 +96,14 @@ class BuildingSite extends Component
     }
 
     /**
-     * The staged checklist shown under the progress bar. The remote install
-     * reports only building / active, so stages advance on elapsed time; the
-     * last one is only ever marked done when the site is genuinely active.
+     * The staged checklist shown under the progress bar, from the shared
+     * BuildProgress presenter so the initial render matches the live SSE stream.
      *
      * @return array<int, array{label:string, state:string}>
      */
     public function stages(): array
     {
-        $labels = [
-            __('Reserving your web address'),
-            __('Setting up secure hosting'),
-            __('Installing Microweber'),
-            __('Adding your template and pages'),
-        ];
-
-        $out = [];
-        foreach ($labels as $i => $label) {
-            $out[] = [
-                'label' => $label,
-                'state' => $i < $this->stage ? 'done' : ($i === $this->stage ? 'current' : 'todo'),
-            ];
-        }
-
-        return $out;
+        return BuildProgress::compute($this->status, $this->elapsed)['stages'];
     }
 
     /**
@@ -206,34 +195,16 @@ class BuildingSite extends Component
     {
         $this->elapsed = max(0, time() - ($this->startedAt ?: time()));
 
-        switch ($this->status) {
-            case Website::STATUS_ACTIVE:
-                $this->percent = 100;
-                $this->stage = 4;
-                $this->phaseLabel = __('Ready!');
-                break;
+        // Delegate to the shared presenter so the server-rendered first paint
+        // agrees with the live SSE stream (BuildStreamController) exactly.
+        $p = BuildProgress::compute($this->status, $this->elapsed);
 
-            case Website::STATUS_ERROR:
-                $this->phaseLabel = __('Something went wrong');
-                // Leave the bar + checklist where they stalled.
-                break;
-
-            case Website::STATUS_PENDING:
-                $this->percent = 8;
-                $this->stage = 0;
-                $this->phaseLabel = __('Reserving your web address');
-                break;
-
-            case Website::STATUS_BUILDING:
-            default:
-                // Ease towards (never reaching) 94% on elapsed time — a typical
-                // build is ~60-90s — so the bar keeps moving, survives a page
-                // reload, and never claims "done" before the site is active.
-                $this->percent = (int) min(94, 12 + round(82 * (1 - exp(-$this->elapsed / 45))));
-                $this->stage = $this->elapsed < 15 ? 1 : ($this->elapsed < 50 ? 2 : 3);
-                $this->phaseLabel = $this->stages()[$this->stage]['label'];
-                break;
+        // An ERROR keeps the bar/checklist where they stalled (don't zero them).
+        if ($this->status !== Website::STATUS_ERROR) {
+            $this->percent = $p['percent'];
+            $this->stage = $p['step'];
         }
+        $this->phaseLabel = $p['phaseLabel'];
     }
 
     public function render()
@@ -242,10 +213,23 @@ class BuildingSite extends Component
             return redirect()->route('saas.auth.login');
         }
 
+        // The SSE endpoint carries the AI build prompt (if any) so the site's own
+        // AI agent starts from the customer's description on landing in Live Edit.
+        $streamUrl = route('saas.building.stream', array_filter([
+            'website' => $this->websiteId,
+            'ai_build' => $this->aiPrompt !== '' ? $this->aiPrompt : null,
+        ]));
+
         return view('saaspanel::livewire.building-site', [
             'templatePreview' => $this->templateName !== ''
                 ? \Modules\SaasPanel\Support\TemplateCatalog::thumbUrl($this->templateName)
                 : null,
+            'streamUrl' => $streamUrl,
+            // Just-in-time SSO routes (mint a fresh token on click) — the live
+            // stream supplies pre-minted URLs, these are the no-stream fallback.
+            'fallbackLiveEditUrl' => route('saas.site.liveedit', ['website' => $this->websiteId]),
+            'fallbackAdminUrl' => route('saas.site.admin', ['website' => $this->websiteId]),
+            'initialStages' => $this->stages(),
         ])
             ->layout('saaspanel::layouts.app', ['title' => __('Creating your website'), 'hideCreateCta' => true]);
     }

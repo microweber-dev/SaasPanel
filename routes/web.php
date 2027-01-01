@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use Modules\SaasPanel\Http\Controllers\Api\WebsitesApiController;
+use Modules\SaasPanel\Http\Controllers\BuildStreamController;
 use Modules\SaasPanel\Http\Controllers\PublicCreateController;
 use Modules\SaasPanel\Http\Controllers\SiteSsoController;
 use Modules\SaasPanel\Livewire\BuildingSite;
@@ -109,4 +110,13 @@ Route::name('saas.api.websites.')
  */
 Route::middleware('web')->group(function () {
     Route::get('/building/{website}', BuildingSite::class)->name('saas.building');
+
+    /*
+     * Real-time Server-Sent-Events feed for the build-progress screen. The page
+     * opens an EventSource here and updates the bar/steps live, then redirects
+     * into Live Edit the moment the site is active. Pure observer (the detached
+     * finalize process / host async build does the work). Owner-guarded in the
+     * controller; releases the session lock so it never blocks other requests.
+     */
+    Route::get('/building/{website}/stream', [BuildStreamController::class, 'stream'])->name('saas.building.stream');
 });

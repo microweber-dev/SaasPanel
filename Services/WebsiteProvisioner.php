@@ -254,42 +254,150 @@ class WebsiteProvisioner
             return null;
         }
 
-        // Apply the chosen template + content in the BACKGROUND (after the HTTP
-        // response is flushed) so the create request returns instantly instead
-        // of blocking ~10s on the content import. The claimed pool site is
-        // already active+blank; we park it in TEMPLATING so the branded
-        // build-progress screen keeps polling until the apply flips it ACTIVE.
+        // The claimed pool site is already active + blank. If the customer chose
+        // a REAL template its content must be imported — but that is a slow
+        // manager→tenant call that MUST NOT block the create response.
         //
-        // NOTE: the queue is sync with no worker, so a queued job would run
-        // inline (no deferral). afterResponse() is what actually moves the work
-        // out of the request — it fires from the HTTP kernel's terminate().
+        // CRITICAL: under mod_fcgid there is no fastcgi_finish_request(), so
+        // dispatch(...)->afterResponse() does NOT defer — the callback runs
+        // inside terminate() BEFORE the response is flushed to the browser. That
+        // is exactly what left customers stuck on "Redirecting…" while the
+        // template import ran. So we detach a real background OS process to do
+        // the import and flip the site ACTIVE, and return instantly. The branded
+        // build-progress screen (SSE) observes the TEMPLATING → ACTIVE flip live.
         $language = (string) ($defaults['language'] ?? 'en');
-        $site->forceFill(['status' => Website::STATUS_TEMPLATING])->save();
 
-        $api = $this->api;
-        $siteId = (int) $site->id;
-        $domain = (string) $site->domain;
-
-        dispatch(function () use ($api, $siteId, $domain, $template, $language) {
-            $applied = false;
-            try {
-                $applied = $api->applyTemplate($domain, $template, $language);
-            } catch (\Throwable $e) {
-                Log::warning("SaasPanel claimPrepared(async): applyTemplate threw for {$domain} ({$template}): " . $e->getMessage());
+        if ($this->templateNeedsContentApply($template)) {
+            $site->forceFill(['status' => Website::STATUS_TEMPLATING])->save();
+            if (! $this->dispatchFinalizeClaim($site)) {
+                // Could not detach (exec disabled / unavailable): don't strand the
+                // customer on the loading screen — hand them the active (blank)
+                // site; they can apply the template from admin. This falls back to
+                // a BLOCKING inline apply only as a last resort is avoided — we
+                // prefer an instant blank site over a hung request.
+                $site->forceFill(['status' => Website::STATUS_ACTIVE])->save();
             }
-            if (! $applied) {
-                Log::warning("SaasPanel claimPrepared(async): applyTemplate failed for {$domain} ({$template}); activating blank site.");
-            }
-            // Flip to active whether or not the apply succeeded: a content-import
-            // hiccup must never strand the customer on the loading screen — they
-            // land on an active (if blank) site and can retry the template from
-            // admin, matching the previous synchronous behaviour.
-            if ($fresh = Website::find($siteId)) {
-                $fresh->forceFill(['status' => Website::STATUS_ACTIVE])->save();
-            }
-        })->afterResponse();
+        } elseif (! $site->isActive()) {
+            // Blank / default template: nothing to import — the pool site is ready
+            // as-is (it is already active, but be defensive).
+            $site->forceFill(['status' => Website::STATUS_ACTIVE])->save();
+        }
 
         return $site;
+    }
+
+    /**
+     * Does this template need a content import on claim? The pool is built blank
+     * on the default template, so blank / default templates need nothing — the
+     * claimed site is ready as-is. Mirrors maybeApplyTemplate()'s skip set.
+     */
+    protected function templateNeedsContentApply(string $template): bool
+    {
+        $defaultTpl = (string) (config('saaspanel.defaults.template') ?? 'Bootstrap');
+
+        return ! ($template === ''
+            || strcasecmp($template, $defaultTpl) === 0
+            || strcasecmp($template, 'bootstrap') === 0
+            || strcasecmp($template, 'default') === 0
+            || strcasecmp($template, 'base') === 0);
+    }
+
+    /**
+     * Finish an instantly-claimed prepared site: import the chosen template's
+     * content, then flip it ACTIVE. Best-effort — a content hiccup never strands
+     * the customer (the site still goes active, blank). Called by the detached
+     * `saas:finalize-claim` process (see dispatchFinalizeClaim()).
+     */
+    public function finalizeClaim(Website $website, ?string $template = null, ?string $language = null): void
+    {
+        $template = $template ?? (string) $website->template_name;
+        $language = $language ?? (string) (config('saaspanel.defaults.language') ?? 'en');
+
+        try {
+            $applied = $this->api->applyTemplate($website->domain, $template, $language);
+            if (! $applied) {
+                Log::warning("SaasPanel finalizeClaim: applyTemplate failed for {$website->domain} ({$template}); activating blank site.");
+            }
+        } catch (\Throwable $e) {
+            Log::warning("SaasPanel finalizeClaim: applyTemplate threw for {$website->domain} ({$template}): " . $e->getMessage());
+        }
+
+        if ($fresh = Website::find($website->id)) {
+            $fresh->forceFill(['status' => Website::STATUS_ACTIVE])->save();
+        }
+    }
+
+    /**
+     * Detach a background OS process running `saas:finalize-claim` for this site
+     * (template import + flip ACTIVE), fully decoupled from the web request so
+     * the create response returns instantly. `setsid nohup … &` detaches it from
+     * the fcgid worker's process group so a worker recycle won't kill it.
+     * Returns false when a background process could not be launched.
+     */
+    protected function dispatchFinalizeClaim(Website $website): bool
+    {
+        if (! function_exists('exec') || in_array('exec', $this->disabledFunctions(), true)) {
+            return false;
+        }
+
+        $php = $this->phpCliBinary();
+        $artisan = base_path('artisan');
+        $log = storage_path('logs/saas-claim.log');
+
+        $cmd = sprintf(
+            'cd %s && setsid nohup %s %s saas:finalize-claim %d >> %s 2>&1 &',
+            escapeshellarg(base_path()),
+            escapeshellarg($php),
+            escapeshellarg($artisan),
+            (int) $website->id,
+            escapeshellarg($log)
+        );
+
+        try {
+            $code = 0;
+            @exec($cmd, $out, $code);
+
+            return $code === 0;
+        } catch (\Throwable $e) {
+            Log::warning('SaasPanel dispatchFinalizeClaim exec failed: ' . $e->getMessage());
+
+            return false;
+        }
+    }
+
+    /** disable_functions as a trimmed list (cached). */
+    protected function disabledFunctions(): array
+    {
+        static $list = null;
+        if ($list === null) {
+            $list = array_filter(array_map('trim', explode(',', (string) ini_get('disable_functions'))));
+        }
+
+        return $list;
+    }
+
+    /** Best available CLI php binary for detached artisan runs. */
+    protected function phpCliBinary(): string
+    {
+        $candidates = array_filter([
+            getenv('MW_PHP_CLI') ?: null,
+            '/usr/bin/php8.4',
+            '/usr/bin/php',
+            'php8.4',
+            'php',
+        ]);
+
+        foreach ($candidates as $c) {
+            if (str_contains((string) $c, '/')) {
+                if (@is_executable($c)) {
+                    return $c;
+                }
+            } else {
+                return $c; // bare name on PATH — trust it
+            }
+        }
+
+        return 'php';
     }
 
     public function planIsFree(SubscriptionPlan $plan): bool

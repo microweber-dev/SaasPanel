@@ -134,7 +134,19 @@
     @endif
 
     <div class="mwc-create-cols">
-        <form wire:submit.prevent="create" class="mwc-card2" novalidate>
+        {{-- The busy-state latch lives on the FORM's submit event, NOT the
+             button's click. Binding `:disabled` to a flag flipped on *click*
+             disables the submit button synchronously BEFORE the native submit
+             event fires — and a disabled submit button never submits, so
+             `create` never ran and the page hung on "Redirecting…". Flipping the
+             flag on `submit` disables the button only AFTER the submit has
+             dispatched (Livewire's wire:submit + this listener both fire on the
+             same event), so the first submit goes through and double-submits are
+             still blocked. --}}
+        <form wire:submit.prevent="create" class="mwc-card2" novalidate
+              x-data="{ submitted: false }"
+              x-on:submit="submitted = true"
+              x-on:create-failed.window="submitted = false">
             @if ($focusAi)
                 @include('saaspanel::livewire.partials.create-site-ai')
             @endif
@@ -217,9 +229,7 @@
                      dispatches `create-failed` on a validation error so the button
                      re-enables for a retry (no redirect happens in that case). --}}
                 <button type="submit" class="mwc-cta mwc-cta-primary mwc-cta-lg"
-                        x-data="{ submitted: false }" x-on:click="submitted = true"
                         x-bind:disabled="submitted"
-                        x-on:create-failed.window="submitted = false"
                         wire:loading.attr="disabled" wire:target="create">
                     {{-- idle --}}
                     <span x-show="!submitted" wire:loading.remove wire:target="create">
