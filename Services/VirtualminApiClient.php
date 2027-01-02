@@ -206,7 +206,19 @@ class VirtualminApiClient
     public function deleteDomain(string $domain): bool
     {
         try {
-            return $this->http()->delete($this->base . '/api/domains/' . rawurlencode($domain))->successful();
+            // Virtualmin domain destroy can take a few seconds; don't let the
+            // default client timeout clip it and report a false failure.
+            $res = $this->http()->timeout(60)->delete($this->base . '/api/domains/' . rawurlencode($domain));
+
+            // A 404 means the domain is already gone (deleted out-of-band, or a
+            // build that never created it) — which is exactly the end state the
+            // caller wants, so treat "not found" as a successful removal rather
+            // than stranding an un-deletable local row forever.
+            if ($res->status() === 404) {
+                return true;
+            }
+
+            return $res->successful();
         } catch (\Throwable $e) {
             Log::warning('SaasPanel deleteDomain failed: ' . $e->getMessage());
 

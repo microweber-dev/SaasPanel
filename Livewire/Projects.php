@@ -28,6 +28,11 @@ class Projects extends Component
 
     public bool $connectOk = false;
 
+    /** Id of the site whose "Delete website" confirm modal is open (null = closed). */
+    public ?int $deleteWebsiteId = null;
+
+    public ?string $deleteError = null;
+
     /**
      * Back-compat with the OLD microweber.com create URLs the ported marketing
      * still links (/projects?newSite=1&templateIdOld=<id>): a create-style link
@@ -116,6 +121,66 @@ class Projects extends Component
         $this->connectMessage = (string) $result['message'];
     }
 
+    /** Open the destructive "Delete website" confirm for an owned site. */
+    public function openDelete(int $id): void
+    {
+        $this->deleteError = null;
+        $site = $this->guardReady() ? $this->websitesQuery()->whereKey($id)->first() : null;
+        $this->deleteWebsiteId = $site ? $id : null;
+    }
+
+    public function closeDelete(): void
+    {
+        $this->deleteWebsiteId = null;
+        $this->deleteError = null;
+    }
+
+    /**
+     * Permanently delete an owned website: destroy the Virtualmin domain on the
+     * manager (best-effort) and remove the local row. Ownership is re-checked
+     * against the signed-in user, so one customer can never delete another's
+     * site. The row is removed only after the remote delete is accepted; if the
+     * manager refuses, the row stays and an error is shown.
+     */
+    public function deleteWebsite(int $id): void
+    {
+        if (! $this->guardReady()) {
+            return;
+        }
+
+        $site = $this->websitesQuery()->whereKey($id)->first();
+        if (! $site) {
+            $this->closeDelete();
+            return;
+        }
+
+        $this->deleteError = null;
+
+        // Destroy the remote Virtualmin domain first. A building/failed site may
+        // have no remote domain yet — treat "not found" as already gone so the
+        // local row can still be cleaned up.
+        $removed = true;
+        try {
+            if ($site->domain) {
+                $removed = app(\Modules\SaasPanel\Services\VirtualminApiClient::class)
+                    ->deleteDomain((string) $site->domain);
+            }
+        } catch (\Throwable $e) {
+            $removed = false;
+        }
+
+        if (! $removed && $site->isActive()) {
+            // Only block on an ACTIVE site — for building/error rows the remote
+            // may legitimately not exist, so allow the local cleanup to proceed.
+            $this->deleteError = __('We could not remove this website right now. Please try again in a moment.');
+            return;
+        }
+
+        $site->delete();
+        $this->closeDelete();
+        session()->flash('mwc_notice', __('Website deleted.'));
+    }
+
     protected function websitesQuery()
     {
         return Website::query()
@@ -160,6 +225,10 @@ class Projects extends Component
             ? $websites->firstWhere('id', $this->connectWebsiteId)
             : null;
 
+        $deleteSite = $this->deleteWebsiteId
+            ? $websites->firstWhere('id', $this->deleteWebsiteId)
+            : null;
+
         return view('saaspanel::livewire.projects', [
             'websites' => $websites,
             'hasBuilding' => $hasBuilding,
@@ -168,6 +237,7 @@ class Projects extends Component
             'liveEditUrlFor' => fn (Website $w) => $provisioner->siteLiveEditLoginUrl($w),
             'adminUrlFor' => fn (Website $w) => $provisioner->siteLoginUrl($w),
             'connectSite' => $connectSite,
+            'deleteSite' => $deleteSite,
             'serverIp' => $serverIp,
         ])->layout('saaspanel::layouts.app', ['title' => __('My websites')]);
     }

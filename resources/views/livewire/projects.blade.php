@@ -82,6 +82,32 @@
         .mwc-act-ghost:hover { border-color: var(--mwc-primary); color: var(--mwc-primary); }
         .mwc-act[disabled] { opacity: .6; cursor: progress; }
 
+        /* Active-site actions: Edit site is the primary CTA, everything else
+           (Admin panel, View site, domain, delete) folds into a "More" menu. */
+        [x-cloak] { display: none !important; }
+        .mwc-actions-row { display: flex; gap: 8px; margin-top: auto; padding-top: 14px; }
+        .mwc-actions-row .mwc-act-primary { flex: 1 1 auto; min-width: 0; }
+        .mwc-more { position: relative; flex: none; }
+        .mwc-more-btn { width: 46px; padding: 0; }
+        .mwc-more-btn svg { pointer-events: none; }
+        .mwc-more[data-open="true"] .mwc-more-btn { border-color: var(--mwc-primary); color: var(--mwc-primary); }
+        .mwc-more-menu {
+            position: absolute; right: 0; bottom: calc(100% + 8px); z-index: 20; min-width: 208px;
+            background: #fff; border: 1px solid var(--mwc-line); border-radius: 12px;
+            box-shadow: 0 16px 40px -14px rgba(20,16,25,.34); padding: 6px; display: flex; flex-direction: column;
+        }
+        .mwc-more-item {
+            display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 0 12px;
+            border: 0; background: none; border-radius: 9px; font-family: inherit; font-size: 14px; font-weight: 600;
+            color: var(--mwc-ink); text-align: left; text-decoration: none; cursor: pointer; white-space: nowrap;
+        }
+        .mwc-more-item:hover { background: var(--mwc-bg); }
+        .mwc-more-item svg { flex: none; color: var(--mwc-muted); }
+        .mwc-more-item.is-danger { color: #c01a3b; }
+        .mwc-more-item.is-danger svg { color: #c01a3b; }
+        .mwc-more-item.is-danger:hover { background: #ffecef; }
+        .mwc-more-sep { height: 1px; margin: 5px 6px; background: var(--mwc-line); }
+
         /* "Create another" tile closing the grid */
         .mwc-card-new {
             display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center;
@@ -269,23 +295,38 @@
 
                         <div class="mwc-card-actions">
                             @if ($isActive)
-                                {{-- Live Edit is the primary destination: one-click SSO into /admin/live-edit. --}}
-                                <a class="mwc-act mwc-act-primary" href="{{ $liveEditUrl ?: $site->public_url }}" target="_blank" rel="noopener">
-                                    <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M11.5 2.5l2 2L6 12l-3 1 1-3 7.5-7.5z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
-                                    {{ __('Edit site') }}
-                                </a>
-                                <a class="mwc-act mwc-act-ghost" href="{{ $adminUrl ?: ($site->public_url . '/admin') }}" target="_blank" rel="noopener">
-                                    <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><rect x="2.3" y="2.3" width="4.6" height="4.6" rx="1" stroke="currentColor" stroke-width="1.4"/><rect x="9.1" y="2.3" width="4.6" height="4.6" rx="1" stroke="currentColor" stroke-width="1.4"/><rect x="2.3" y="9.1" width="4.6" height="4.6" rx="1" stroke="currentColor" stroke-width="1.4"/><rect x="9.1" y="9.1" width="4.6" height="4.6" rx="1" stroke="currentColor" stroke-width="1.4"/></svg>
-                                    {{ __('Admin panel') }}
-                                </a>
-                                <a class="mwc-act mwc-act-ghost" href="{{ $site->public_url }}" target="_blank" rel="noopener">
-                                    <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M9 2.5h4.5V7M13 3L7.5 8.5M11 9.5V13A1.5 1.5 0 019.5 14.5h-6A1.5 1.5 0 012 13V7a1.5 1.5 0 011.5-1.5H7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                                    {{ __('View site') }}
-                                </a>
-                                <button type="button" class="mwc-act mwc-act-ghost" wire:click="openConnect({{ $site->id }})">
-                                    <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M6.5 9.5l3-3M6 5H4.5A2.5 2.5 0 002 7.5v0A2.5 2.5 0 004.5 10H6M10 11h1.5A2.5 2.5 0 0014 8.5v0A2.5 2.5 0 0011.5 6H10" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
-                                    {{ $site->custom_domain ? __('Change domain') : __('Add a domain') }}
-                                </button>
+                                {{-- Live Edit is the primary CTA; everything else folds into a "More" menu. --}}
+                                <div class="mwc-actions-row" x-data="{ open: false }" :data-open="open" x-on:keydown.escape="open = false">
+                                    <a class="mwc-act mwc-act-primary" href="{{ $liveEditUrl ?: $site->public_url }}" target="_blank" rel="noopener">
+                                        <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M11.5 2.5l2 2L6 12l-3 1 1-3 7.5-7.5z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
+                                        {{ __('Edit site') }}
+                                    </a>
+                                    <div class="mwc-more" :data-open="open" x-on:click.outside="open = false">
+                                        <button type="button" class="mwc-act mwc-act-ghost mwc-more-btn" x-on:click="open = !open"
+                                                :aria-expanded="open.toString()" aria-haspopup="true" aria-label="{{ __('More actions') }}">
+                                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="3" cy="8" r="1.4" fill="currentColor"/><circle cx="8" cy="8" r="1.4" fill="currentColor"/><circle cx="13" cy="8" r="1.4" fill="currentColor"/></svg>
+                                        </button>
+                                        <div class="mwc-more-menu" x-show="open" x-cloak x-transition.opacity role="menu">
+                                            <a class="mwc-more-item" role="menuitem" href="{{ $adminUrl ?: ($site->public_url . '/admin') }}" target="_blank" rel="noopener">
+                                                <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><rect x="2.3" y="2.3" width="4.6" height="4.6" rx="1" stroke="currentColor" stroke-width="1.4"/><rect x="9.1" y="2.3" width="4.6" height="4.6" rx="1" stroke="currentColor" stroke-width="1.4"/><rect x="2.3" y="9.1" width="4.6" height="4.6" rx="1" stroke="currentColor" stroke-width="1.4"/><rect x="9.1" y="9.1" width="4.6" height="4.6" rx="1" stroke="currentColor" stroke-width="1.4"/></svg>
+                                                {{ __('Admin panel') }}
+                                            </a>
+                                            <a class="mwc-more-item" role="menuitem" href="{{ $site->public_url }}" target="_blank" rel="noopener">
+                                                <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M9 2.5h4.5V7M13 3L7.5 8.5M11 9.5V13A1.5 1.5 0 019.5 14.5h-6A1.5 1.5 0 012 13V7a1.5 1.5 0 011.5-1.5H7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                                                {{ __('View site') }}
+                                            </a>
+                                            <button type="button" class="mwc-more-item" role="menuitem" x-on:click="open = false" wire:click="openConnect({{ $site->id }})">
+                                                <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M6.5 9.5l3-3M6 5H4.5A2.5 2.5 0 002 7.5v0A2.5 2.5 0 004.5 10H6M10 11h1.5A2.5 2.5 0 0014 8.5v0A2.5 2.5 0 0011.5 6H10" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+                                                {{ $site->custom_domain ? __('Change domain') : __('Add a domain') }}
+                                            </button>
+                                            <div class="mwc-more-sep" role="separator"></div>
+                                            <button type="button" class="mwc-more-item is-danger" role="menuitem" x-on:click="open = false" wire:click="openDelete({{ $site->id }})">
+                                                <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M3 4.5h10M6.2 4.5V3.2A1 1 0 017.2 2.2h1.6a1 1 0 011 1v1.3M12 4.5l-.5 8A1.3 1.3 0 0110.2 13.8H5.8A1.3 1.3 0 014.5 12.5L4 4.5M6.6 7v4M9.4 7v4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                                                {{ __('Delete website') }}
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
                             @elseif ($isBuilding)
                                 <a class="mwc-act mwc-act-primary" href="{{ route('saas.building', ['website' => $site->id]) }}">
                                     <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.3"/><path d="M8 4.8V8l2 1.4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
@@ -303,6 +344,11 @@
                                 <button type="button" class="mwc-act mwc-act-ghost" wire:click="refresh({{ $site->id }})" wire:loading.attr="disabled" wire:target="refresh({{ $site->id }})">
                                     <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 10-1.6 3.9M13.5 12.5V9.3H10.3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
                                     {{ __('Check again') }}
+                                </button>
+                                {{-- A failed build is a dead end without a way to remove it. --}}
+                                <button type="button" class="mwc-act mwc-act-ghost" style="color:#c01a3b;border-color:#f3c2cc;" wire:click="openDelete({{ $site->id }})">
+                                    <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 4.5h10M6.2 4.5V3.2A1 1 0 017.2 2.2h1.6a1 1 0 011 1v1.3M12 4.5l-.5 8A1.3 1.3 0 0110.2 13.8H5.8A1.3 1.3 0 014.5 12.5L4 4.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                                    {{ __('Delete') }}
                                 </button>
                             @else
                                 <button type="button" class="mwc-act mwc-act-ghost" wire:click="refresh({{ $site->id }})" wire:loading.attr="disabled" wire:target="refresh({{ $site->id }})">
@@ -363,6 +409,37 @@
                         </button>
                     </div>
                 </form>
+            </div>
+        </div>
+    @endif
+
+    {{-- Delete-website confirm modal (destructive; destroys the Virtualmin domain). --}}
+    @if ($deleteWebsiteId && $deleteSite)
+        <div class="mwc-modal-overlay" wire:click.self="closeDelete" x-data x-on:keydown.escape.window="$wire.closeDelete()">
+            <div class="mwc-modal" role="dialog" aria-modal="true" aria-labelledby="mwc-delete-title" style="max-width: 440px;">
+                <button type="button" class="mwc-modal-x" wire:click="closeDelete" aria-label="{{ __('Close') }}">&times;</button>
+                <div style="width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:#ffecef;color:#c01a3b;margin-bottom:14px;">
+                    <svg width="24" height="24" viewBox="0 0 16 16" fill="none"><path d="M3 4.5h10M6.2 4.5V3.2A1 1 0 017.2 2.2h1.6a1 1 0 011 1v1.3M12 4.5l-.5 8A1.3 1.3 0 0110.2 13.8H5.8A1.3 1.3 0 014.5 12.5L4 4.5M6.6 7v4M9.4 7v4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </div>
+                <h2 id="mwc-delete-title">{{ __('Delete this website?') }}</h2>
+                <p class="mwc-modal-sub">
+                    {{ __('This permanently removes') }}
+                    <strong>{{ $deleteSite->name ?: $deleteSite->domain }}</strong>
+                    ({{ $deleteSite->domain }}) {{ __('and all of its content. This cannot be undone.') }}
+                </p>
+
+                @if ($deleteError)
+                    <div class="mwc-modal-note is-err">{{ $deleteError }}</div>
+                @endif
+
+                <div class="mwc-modal-actions">
+                    <button type="button" class="mwc-act mwc-act-ghost" wire:click="closeDelete" wire:loading.attr="disabled" wire:target="deleteWebsite">{{ __('Cancel') }}</button>
+                    <button type="button" class="mwc-act" style="background:#c01a3b;color:#fff;"
+                            wire:click="deleteWebsite({{ $deleteSite->id }})" wire:loading.attr="disabled" wire:target="deleteWebsite">
+                        <span wire:loading.remove wire:target="deleteWebsite">{{ __('Delete website') }}</span>
+                        <span wire:loading wire:target="deleteWebsite">{{ __('Deleting…') }}</span>
+                    </button>
+                </div>
             </div>
         </div>
     @endif

@@ -27,6 +27,36 @@ return [
         'plan' => env('SAAS_DEFAULT_VIRTUALMIN_PLAN'),               // optional Virtualmin server-template/plan name
     ],
 
+    /*
+     | Prepared-accounts pool. Pre-provisioned blank sites owned by a dedicated
+     | system user, handed out INSTANTLY on customer create so the create only
+     | runs the (fast) template-content import — every other install step
+     | (Virtualmin domain, composer, migrations, admin user) is already done.
+     |
+     | Without this section `pool_size` defaulted to [] → targetFor() returned 0
+     | → the scheduled `saas:prepared-accounts:fill` built nothing → the pool sat
+     | empty → every create fell through to the SLOW full provisionAsync path.
+     | Keep a small ready buffer so creates claim instantly.
+     */
+    'prepared' => [
+        'enabled' => filter_var(env('SAAS_PREPARED_ENABLED', true), FILTER_VALIDATE_BOOLEAN),
+        // The pool is template-AGNOSTIC: sites are built blank and the chosen
+        // template's content is applied at claim. So one wildcard target keeps a
+        // single buffer that can serve any template.
+        'pool_size' => [
+            '*' => (int) env('SAAS_PREPARED_POOL_SIZE', 6),
+        ],
+        // Extra templates to keep a DEDICATED pool for (usually none — blank
+        // sites serve every template). The default template is always tracked.
+        'templates' => array_filter(array_map('trim', explode(',', (string) env('SAAS_PREPARED_TEMPLATES', '')))),
+        // Max sites built per scheduled run (bounds host load; the 5-min cron
+        // catches up to target over a few runs).
+        'fill_batch' => (int) env('SAAS_PREPARED_FILL_BATCH', 4),
+        'subdomain_prefix' => env('SAAS_PREPARED_SUBDOMAIN_PREFIX', 'rdy'),
+        'owner_username' => env('SAAS_PREPARED_OWNER_USERNAME', '__prepared_accounts_owner__'),
+        'owner_email' => env('SAAS_PREPARED_OWNER_EMAIL', '__prepared_accounts_owner__@microweber.bg'),
+    ],
+
     // Billing entitlement group SKU (matches Modules\Billing hardcoded 'hosting' group).
     'plan_group_sku' => env('SAAS_PLAN_GROUP_SKU', 'hosting'),
 
