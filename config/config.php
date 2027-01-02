@@ -50,8 +50,11 @@ return [
         // sites serve every template). The default template is always tracked.
         'templates' => array_filter(array_map('trim', explode(',', (string) env('SAAS_PREPARED_TEMPLATES', '')))),
         // Max sites built per scheduled run (bounds host load; the 5-min cron
-        // catches up to target over a few runs).
-        'fill_batch' => (int) env('SAAS_PREPARED_FILL_BATCH', 4),
+        // catches up to target over a few runs). Kept LOW on purpose: each
+        // create-domain graceful-restarts Apache (recycling fcgid workers), so a
+        // big burst of concurrent builds can kill a customer's in-flight editor
+        // save/SSE. A small batch spread over cron runs keeps refills gentle.
+        'fill_batch' => (int) env('SAAS_PREPARED_FILL_BATCH', 2),
         'subdomain_prefix' => env('SAAS_PREPARED_SUBDOMAIN_PREFIX', 'rdy'),
         'owner_username' => env('SAAS_PREPARED_OWNER_USERNAME', '__prepared_accounts_owner__'),
         'owner_email' => env('SAAS_PREPARED_OWNER_EMAIL', '__prepared_accounts_owner__@microweber.bg'),
