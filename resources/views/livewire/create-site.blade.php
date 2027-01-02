@@ -158,6 +158,19 @@
                        @unless ($focusAi) autofocus onfocus="this.select()" @endunless>
             </div>
 
+            {{-- When a ready prepared-pool site will be handed out, it keeps its
+                 OWN pre-built address, so the typed web address is ignored — hide
+                 the picker and explain instead. task-2027-01-02. --}}
+            @if ($this->usingPreparedSite())
+                <div class="mwc-field">
+                    <label class="mwc-label">{{ __('Web address') }}</label>
+                    <p class="mwc-help is-ok">
+                        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="currentColor" opacity=".16"/><path d="M4.8 8.3l2.1 2.1 4.3-4.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        {{ __('A free address is ready and will be assigned instantly') }}
+                        <span>· {{ __('HTTPS included — connect your own domain any time') }}</span>
+                    </p>
+                </div>
+            @else
             <div class="mwc-field">
                 <label class="mwc-label" for="mwc-addr">{{ __('Web address') }}</label>
                 <div class="mwc-addr @error('subdomain') is-bad @enderror">
@@ -183,6 +196,7 @@
                     @enderror
                 </div>
             </div>
+            @endif
 
             <div class="mwc-field">
                 @if (count($planCards) > 1)

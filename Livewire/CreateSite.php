@@ -144,6 +144,32 @@ class CreateSite extends Component
             ->exists();
     }
 
+    /**
+     * A free create hands out a READY prepared-pool site when one exists — and
+     * that site keeps its OWN pre-built domain, so the web address typed here is
+     * IGNORED. When that's the case we hide the address field (showing it would
+     * be misleading). Best-effort on current pool state: if the pool drains
+     * before submit, provisioning falls back to a live build that DOES use the
+     * (auto-generated) subdomain, so hiding is safe either way.
+     * task-2027-01-02 (user: "the domain name doesn't work when a prepared site
+     * is used — hide it if we're going to use a prepared site").
+     */
+    public function usingPreparedSite(): bool
+    {
+        if (($this->plan ?: 'free') !== 'free') {
+            return false;
+        }
+
+        try {
+            $pool = app(\Modules\SaasPanel\Services\PreparedPool::class);
+
+            return $pool->enabled()
+                && Website::query()->preparedAvailable()->exists();
+        } catch (\Throwable $e) {
+            return false;
+        }
+    }
+
     /** Inline availability feedback for the address field. */
     protected function checkAddress(): void
     {
