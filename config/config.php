@@ -55,6 +55,18 @@ return [
         // big burst of concurrent builds can kill a customer's in-flight editor
         // save/SSE. A small batch spread over cron runs keeps refills gentle.
         'fill_batch' => (int) env('SAAS_PREPARED_FILL_BATCH', 2),
+        // Cooldown (seconds) after a customer CLAIMS a prepared site during which
+        // the pool refill will NOT create a replacement. The claimer is editing
+        // their new site live, and a replacement build's create-domain reloads
+        // Apache (recycling fcgid workers) → it would drop their in-flight AI SSE
+        // / editor save. Holding off ~10 min lets the editing session settle; the
+        // next scheduled run after the window refills the pool.
+        'claim_cooldown_seconds' => (int) env('SAAS_PREPARED_CLAIM_COOLDOWN', 600),
+        // Seconds to wait BETWEEN consecutive create-domain builds in a refill so
+        // a bulk top-up doesn't storm Apache with back-to-back graceful reloads
+        // (each recycles fcgid workers). Builds are also serialized fleet-wide by
+        // a cache lock so overlapping runs don't double the reload rate.
+        'build_spacing_seconds' => (int) env('SAAS_PREPARED_BUILD_SPACING', 20),
         'subdomain_prefix' => env('SAAS_PREPARED_SUBDOMAIN_PREFIX', 'rdy'),
         'owner_username' => env('SAAS_PREPARED_OWNER_USERNAME', '__prepared_accounts_owner__'),
         'owner_email' => env('SAAS_PREPARED_OWNER_EMAIL', '__prepared_accounts_owner__@microweber.bg'),

@@ -19,7 +19,8 @@ class FillPreparedAccountsCommand extends Command
 {
     protected $signature = 'saas:prepared-accounts:fill
         {--template= : Only fill this template\'s pool}
-        {--batch= : Max sites to build this run (overrides config)}';
+        {--batch= : Max sites to build this run (overrides config)}
+        {--force : Build even inside the post-claim cooldown (skips the SSE-safety hold)}';
 
     protected $description = 'Pre-provision ready "prepared" SaaS sites for instant customer creation';
 
@@ -33,9 +34,21 @@ class FillPreparedAccountsCommand extends Command
 
         $template = $this->option('template') ?: null;
         $batch = $this->option('batch') !== null ? (int) $this->option('batch') : null;
+        $force = (bool) $this->option('force');
+
+        // Respect the post-claim cooldown: a customer who just claimed a site is
+        // editing it live, and a replacement build's Apache reload would drop
+        // their AI SSE / save. Skip building this run (promoteReady still runs).
+        $cooldown = $pool->claimCooldownRemaining();
+        if ($cooldown > 0 && ! $force) {
+            $this->warn(sprintf(
+                'Post-claim cooldown active (%ds left) — holding off creating replacements so a live editing session is not interrupted. Use --force to override.',
+                $cooldown
+            ));
+        }
 
         $this->info('Filling prepared-accounts pool…');
-        $summary = $pool->fill($template, $batch);
+        $summary = $pool->fill($template, $batch, $force);
 
         $rows = [];
         foreach ($summary as $tpl => $info) {

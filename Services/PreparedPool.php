@@ -86,7 +86,45 @@ class PreparedPool
      *
      * @return array<string,array{built:int,available:int,target:int,errors:int}>
      */
-    public function fill(?string $onlyTemplate = null, ?int $batchOverride = null): array
+    /** Cache key: unix time of the last successful prepared-site claim. */
+    private const CLAIM_TS_KEY = 'saas:prepared:last_claim_at';
+
+    /** Cooldown (seconds) after a claim during which the pool refill won't create. */
+    public function claimCooldownSeconds(): int
+    {
+        return max(0, (int) config('saaspanel.prepared.claim_cooldown_seconds', 600));
+    }
+
+    /** Stamp "a claim just happened" so the next refill holds off for the cooldown. */
+    public function recordClaim(): void
+    {
+        try {
+            \Illuminate\Support\Facades\Cache::put(self::CLAIM_TS_KEY, time(), now()->addDay());
+        } catch (\Throwable $e) {
+            // Non-fatal: worst case the cooldown simply doesn't apply this once.
+        }
+    }
+
+    /** Seconds left in the post-claim refill cooldown (0 = free to build). */
+    public function claimCooldownRemaining(): int
+    {
+        $cd = $this->claimCooldownSeconds();
+        if ($cd <= 0) {
+            return 0;
+        }
+        try {
+            $last = (int) \Illuminate\Support\Facades\Cache::get(self::CLAIM_TS_KEY, 0);
+        } catch (\Throwable $e) {
+            $last = 0;
+        }
+        if ($last <= 0) {
+            return 0;
+        }
+
+        return max(0, $cd - (time() - $last));
+    }
+
+    public function fill(?string $onlyTemplate = null, ?int $batchOverride = null, bool $force = false): array
     {
         $summary = [];
         $remaining = $batchOverride ?? (int) config('saaspanel.prepared.fill_batch', 5);
@@ -96,38 +134,92 @@ class PreparedPool
 
         // Catch up any sites built on an earlier run that have since gone live
         // (host provisioning is async, so a build often returns "building").
+        // This only PROBES existing sites — no create-domain — so it is always
+        // safe to run, even inside the post-claim cooldown.
         $this->promoteReady();
 
-        $templates = $onlyTemplate !== null ? [$onlyTemplate] : $this->trackedTemplates();
+        // Post-claim cooldown: a customer who JUST claimed a prepared site is now
+        // editing it live. Building a replacement here runs `create-domain`, which
+        // graceful-reloads Apache and drops that customer's in-flight AI SSE / save.
+        // So while we're within the cooldown of the last claim, DON'T create new
+        // sites this run — the next scheduled run after the window refills the pool.
+        // task-2027-01-02 (user: "after I claim a prepared site the bg job starts and
+        // drops the connection — cooldown 10 min before creating the replacement").
+        $inCooldown = ! $force && $this->claimCooldownRemaining() > 0;
 
-        foreach ($templates as $template) {
-            $target = $this->targetFor($template);
-            $built = 0;
-            $errors = 0;
+        // Serialize builds fleet-wide. The refill runs from a scheduler AND there
+        // are multiple manager queue workers — two overlapping runs each firing
+        // create-domain would DOUBLE the Apache graceful-reloads and stall the
+        // server. Hold a short lock around the create loop; a second concurrent
+        // run just promotes/reports and exits without creating. If the cache
+        // store has no atomic locks, proceed unserialized (spacing still applies).
+        $canBuild = ! $inCooldown;
+        $lock = null;
+        if ($canBuild) {
+            try {
+                $lock = \Illuminate\Support\Facades\Cache::lock('saas:prepared:fill:build', 900);
+                if (! $lock->get()) {
+                    $canBuild = false;
+                    $lock = null;
+                }
+            } catch (\Throwable $e) {
+                $lock = null; // store doesn't support locks — run without serialization
+            }
+        }
 
-            while ($remaining > 0 && $this->availableCount($template) < $target) {
-                $site = $this->buildOne($template);
-                $remaining--;
-                if ($site && $site->isActive()) {
-                    $built++;
-                } else {
-                    $errors++;
-                    // Don't hammer the host on repeated failures within one run.
-                    if ($errors >= 2) {
-                        break;
+        // Space consecutive create-domain calls so their Apache graceful-reloads
+        // never storm the server in a bulk refill (each reload recycles fcgid
+        // workers). Sleep BETWEEN builds, never before the first. task-2027-01-02
+        // (user: "when prepared sites are claimed and we make them in bulk, don't
+        // stall the server").
+        $spacing = max(0, (int) config('saaspanel.prepared.build_spacing_seconds', 20));
+        $buildsThisRun = 0;
+
+        try {
+            $templates = $onlyTemplate !== null ? [$onlyTemplate] : $this->trackedTemplates();
+
+            foreach ($templates as $template) {
+                $target = $this->targetFor($template);
+                $built = 0;
+                $errors = 0;
+
+                while ($remaining > 0 && $canBuild && $this->availableCount($template) < $target) {
+                    // Gentle spacing between creates so reloads don't pile up.
+                    if ($buildsThisRun > 0 && $spacing > 0) {
+                        sleep($spacing);
+                    }
+                    $site = $this->buildOne($template);
+                    $buildsThisRun++;
+                    $remaining--;
+                    if ($site && $site->isActive()) {
+                        $built++;
+                    } else {
+                        $errors++;
+                        // Don't hammer the host on repeated failures within one run.
+                        if ($errors >= 2) {
+                            break;
+                        }
                     }
                 }
+
+                $summary[$template] = [
+                    'built' => $built,
+                    'available' => $this->availableCount($template),
+                    'target' => $target,
+                    'errors' => $errors,
+                ];
+
+                if ($remaining <= 0) {
+                    break;
+                }
             }
-
-            $summary[$template] = [
-                'built' => $built,
-                'available' => $this->availableCount($template),
-                'target' => $target,
-                'errors' => $errors,
-            ];
-
-            if ($remaining <= 0) {
-                break;
+        } finally {
+            if ($lock) {
+                try {
+                    $lock->release();
+                } catch (\Throwable $e) {
+                    // best-effort
+                }
             }
         }
 
@@ -219,7 +311,7 @@ class PreparedPool
 
         $template = $data['template'] ?? $this->defaultTemplate();
 
-        return DB::transaction(function () use ($data, $template) {
+        $claimed = DB::transaction(function () use ($data, $template) {
             $site = Website::query()
                 ->preparedAvailable()
                 ->orderBy('id')
@@ -246,5 +338,14 @@ class PreparedPool
 
             return $site;
         });
+
+        // Stamp the claim so the pool refill holds off for the cooldown — the
+        // customer is about to edit this site live and a replacement build's
+        // Apache reload would drop their AI SSE / save.
+        if ($claimed) {
+            $this->recordClaim();
+        }
+
+        return $claimed;
     }
 }
