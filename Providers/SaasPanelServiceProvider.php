@@ -83,7 +83,7 @@ class SaasPanelServiceProvider extends ServiceProvider
                 // most fill_batch sites and no-ops when the pool is full).
                 if (config('saaspanel.prepared.enabled', true)) {
                     $schedule->command('saas:prepared-accounts:fill')
-                        ->everyFiveMinutes()
+                        ->everyThirtyMinutes()
                         ->withoutOverlapping()
                         ->runInBackground();
                 }
