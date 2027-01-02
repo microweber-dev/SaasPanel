@@ -58,9 +58,13 @@ class BuildProgress
 
             case Website::STATUS_TEMPLATING:
                 // Real late phase: the chosen template's content is importing onto
-                // an already-live (instantly-claimed) site. Creep 86 -> 97 so the
-                // bar keeps moving but never claims "done" before it is active.
-                $percent = (int) min(97, 86 + $elapsed);
+                // an already-live (instantly-claimed) site. The import realistically
+                // runs ~30-90s, so DON'T race to 97% in ~10s and then pin there (it
+                // reads as "stuck at 97"). Ease 75 -> 97 on an exponential curve that
+                // spans the whole import, so the bar keeps visibly creeping the
+                // entire time and only approaches 97 as the phase actually ends.
+                // task-2027-01-02 (user: "it jumps at 97 and waits too much").
+                $percent = (int) min(97, 75 + round(22 * (1 - exp(-$elapsed / 25))));
                 $step = 3;
                 $phaseLabel = $labels[3];
                 $slow = $elapsed >= self::SLOW_AFTER_SECONDS;
