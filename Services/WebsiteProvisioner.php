@@ -287,9 +287,20 @@ class WebsiteProvisioner
     }
 
     /**
-     * Does this template need a content import on claim? The pool is built blank
-     * on the default template, so blank / default templates need nothing — the
-     * claimed site is ready as-is. Mirrors maybeApplyTemplate()'s skip set.
+     * Does this template need a content import on claim? The pool substrate is
+     * built blank, so only the genuinely-contentless default substrate needs
+     * nothing applied. This set MUST match maybeApplyTemplate()'s skip set (the
+     * fresh-build path) or the two create paths diverge.
+     *
+     * NOTE: 'Base' is NOT skipped. The funnel's "Blank" option maps to the Base
+     * template, which ships a real mw_default_content.zip — the clean
+     * "Welcome to your new website" starter page (Home/About/Contact) shown on
+     * the template preview card. Skipping it left pool-claimed Blank sites on the
+     * raw substrate (current_template=Bootstrap + whatever content the build
+     * seeded, e.g. the core install demo) instead of the promised welcome page —
+     * the exact "I picked Blank but got the Big template" defect. Applying Base
+     * sets current_template=Base and installs the welcome starter, matching the
+     * preview and the fresh-build path.
      */
     protected function templateNeedsContentApply(string $template): bool
     {
@@ -298,8 +309,7 @@ class WebsiteProvisioner
         return ! ($template === ''
             || strcasecmp($template, $defaultTpl) === 0
             || strcasecmp($template, 'bootstrap') === 0
-            || strcasecmp($template, 'default') === 0
-            || strcasecmp($template, 'base') === 0);
+            || strcasecmp($template, 'default') === 0);
     }
 
     /**
