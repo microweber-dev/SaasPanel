@@ -58,7 +58,8 @@ class BuildStreamController extends \Illuminate\Routing\Controller
         // stale (>5 min), start the clock now instead. Overridable by ?t=<unix>
         // for a retry (so the bar restarts instead of jumping to "slow").
         $createdAt = $website->created_at ? $website->created_at->getTimestamp() : time();
-        $baseline = (time() - $createdAt) > 300 ? time() : $createdAt;
+        $prepared = (time() - $createdAt) > 300;
+        $baseline = $prepared ? time() : $createdAt;
         $resetAt = (int) $request->query('t', 0);
         $startedAt = $resetAt > $baseline ? $resetAt : $baseline;
 
@@ -70,7 +71,7 @@ class BuildStreamController extends \Illuminate\Routing\Controller
 
         $provisioner = $this->provisioner;
 
-        $response = new StreamedResponse(function () use ($websiteId, $userId, $aiPrompt, $startedAt, $provisioner): void {
+        $response = new StreamedResponse(function () use ($websiteId, $userId, $aiPrompt, $startedAt, $provisioner, $prepared): void {
             @set_time_limit(0);
             @ignore_user_abort(false);
             while (ob_get_level() > 0) {
@@ -123,7 +124,7 @@ class BuildStreamController extends \Illuminate\Routing\Controller
                 }
 
                 $elapsed = max(0, time() - $startedAt);
-                $progress = BuildProgress::compute($status, $elapsed);
+                $progress = BuildProgress::compute($status, $elapsed, $prepared);
 
                 if ($status === Website::STATUS_ERROR) {
                     $emit('error', [

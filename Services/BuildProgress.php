@@ -24,13 +24,29 @@ class BuildProgress
     public const SLOW_AFTER_SECONDS = 150;
 
     /**
+     * Is this a prepared-pool CLAIM (hosting + install already done before the
+     * user arrived)? A claimed pool site keeps its original pool-build
+     * created_at, so a stale created_at (> 5 min) marks it as a claim whose real
+     * work now is only the template import. Used to hide the already-done infra
+     * steps on the progress screen.
+     */
+    public static function isPreparedClaim($site): bool
+    {
+        if (! $site || ! isset($site->created_at) || ! $site->created_at) {
+            return false;
+        }
+
+        return (time() - (int) $site->created_at->getTimestamp()) > 300;
+    }
+
+    /**
      * @return array{
      *   status:string, percent:int, step:int, phaseLabel:string, slow:bool,
      *   ready:bool, error:bool,
      *   stages:array<int,array{label:string,state:string}>
      * }
      */
-    public static function compute(string $status, int $elapsed): array
+    public static function compute(string $status, int $elapsed, bool $prepared = false): array
     {
         $elapsed = max(0, $elapsed);
 
@@ -40,6 +56,44 @@ class BuildProgress
             __('Installing Microweber'),
             __('Adding your template and pages'),
         ];
+
+        // Prepared-pool claim: the web address, secure hosting and Microweber
+        // install are ALREADY done before the user lands here — only the chosen
+        // template's content is importing. Showing those three infra steps as
+        // pre-checked pins the bar near 75% and reads as "stuck". Instead present
+        // ONLY the real remaining phase (two honest template sub-steps) and let
+        // the bar climb that phase from a low base. task-2027-01-02 (user: "don't
+        // show the ready steps for the prepared — it pushes the bar to 75%").
+        if ($prepared && $status !== Website::STATUS_ERROR) {
+            $pLabels = [__('Applying your template'), __('Adding your pages & content')];
+
+            if ($status === Website::STATUS_ACTIVE) {
+                return [
+                    'status' => $status, 'percent' => 100, 'step' => 2,
+                    'phaseLabel' => __('Ready!'), 'slow' => false,
+                    'ready' => true, 'error' => false,
+                    'stages' => [
+                        ['label' => $pLabels[0], 'state' => 'done'],
+                        ['label' => $pLabels[1], 'state' => 'done'],
+                    ],
+                ];
+            }
+
+            // pending / building / templating all map to the single template
+            // phase here — climb 10 -> 97 so the bar keeps moving the whole time.
+            $percent = (int) min(97, 10 + round(87 * (1 - exp(-$elapsed / 22))));
+            $pStep = $elapsed < 12 ? 0 : 1;
+
+            return [
+                'status' => $status, 'percent' => $percent, 'step' => $pStep,
+                'phaseLabel' => $pLabels[$pStep], 'slow' => $elapsed >= self::SLOW_AFTER_SECONDS,
+                'ready' => false, 'error' => false,
+                'stages' => [
+                    ['label' => $pLabels[0], 'state' => $pStep > 0 ? 'done' : 'current'],
+                    ['label' => $pLabels[1], 'state' => $pStep > 0 ? 'current' : 'todo'],
+                ],
+            ];
+        }
 
         $slow = false;
 

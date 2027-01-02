@@ -38,6 +38,9 @@ class BuildingWebsite extends Page
     /** Unix time the build started (site creation) — progress is derived from it. */
     public int $startedAt = 0;
 
+    /** Prepared-pool claim (infra already done) → show only the template phase. */
+    public bool $prepared = false;
+
     public function mount(): void
     {
         abort_unless(self::saasEnabled(), 404);
@@ -46,7 +49,11 @@ class BuildingWebsite extends Page
         abort_unless($site, 404);
 
         $this->website = $site->id;
-        $this->startedAt = $site->created_at ? (int) $site->created_at->getTimestamp() : time();
+        // A claimed prepared site carries a stale pool-build created_at; its real
+        // work (template import) started at claim ≈ now — start the clock now.
+        $createdTs = $site->created_at ? (int) $site->created_at->getTimestamp() : time();
+        $this->prepared = \Modules\SaasPanel\Services\BuildProgress::isPreparedClaim($site);
+        $this->startedAt = $this->prepared ? time() : $createdTs;
         $this->hydrateFrom($site);
     }
 
@@ -123,37 +130,24 @@ class BuildingWebsite extends Page
      */
     public function percent(): int
     {
-        if ($this->isReady()) {
-            return 100;
-        }
-
         $elapsed = max(0, time() - ($this->startedAt ?: time()));
 
-        return (int) min(94, 12 + round(82 * (1 - exp(-$elapsed / 45))));
+        return \Modules\SaasPanel\Services\BuildProgress::compute($this->status, $elapsed, $this->prepared)['percent'];
     }
 
     /**
-     * Staged checklist under the bar (time-based: the remote install reports
-     * only building / active).
+     * Staged checklist under the bar — delegated to the shared BuildProgress
+     * presenter so it matches the branded screen + the SSE stream, and a
+     * prepared-pool claim shows only the template phase (no pre-checked infra
+     * steps that pin the bar near 75%).
      *
      * @return array<int, array{label:string, state:string}>
      */
     public function stages(): array
     {
         $elapsed = max(0, time() - ($this->startedAt ?: time()));
-        $current = $this->isReady() ? 4 : ($elapsed < 15 ? 1 : ($elapsed < 50 ? 2 : 3));
 
-        $out = [];
-        foreach ([
-            __('Reserving your web address'),
-            __('Setting up secure hosting'),
-            __('Installing Microweber'),
-            __('Adding your template and pages'),
-        ] as $i => $label) {
-            $out[] = ['label' => $label, 'state' => $i < $current ? 'done' : ($i === $current ? 'current' : 'todo')];
-        }
-
-        return $out;
+        return \Modules\SaasPanel\Services\BuildProgress::compute($this->status, $elapsed, $this->prepared)['stages'];
     }
 
     /** Just-in-time SSO into the new site's Live Edit (fresh token minted on click). */

@@ -63,6 +63,9 @@ class BuildingSite extends Component
     /** Index (0-based) of the build stage shown as "in progress"; 4 = all done. */
     public int $stage = 0;
 
+    /** Prepared-pool claim (infra already done) → show only the template phase. */
+    public bool $prepared = false;
+
     /** After this many seconds we say so honestly instead of pretending it's nearly done. */
     public const SLOW_AFTER_SECONDS = 150;
 
@@ -85,7 +88,8 @@ class BuildingSite extends Component
         // real build started at claim ≈ now, so start the clock now when
         // created_at is stale (>5 min) rather than flagging it "slow" instantly.
         $createdTs = $site->created_at ? (int) $site->created_at->getTimestamp() : time();
-        $this->startedAt = (time() - $createdTs) > 300 ? time() : $createdTs;
+        $this->prepared = (time() - $createdTs) > 300;
+        $this->startedAt = $this->prepared ? time() : $createdTs;
         $this->hydrateFrom($site);
     }
 
@@ -103,7 +107,7 @@ class BuildingSite extends Component
      */
     public function stages(): array
     {
-        return BuildProgress::compute($this->status, $this->elapsed)['stages'];
+        return BuildProgress::compute($this->status, $this->elapsed, $this->prepared)["stages"];
     }
 
     /**
@@ -197,7 +201,7 @@ class BuildingSite extends Component
 
         // Delegate to the shared presenter so the server-rendered first paint
         // agrees with the live SSE stream (BuildStreamController) exactly.
-        $p = BuildProgress::compute($this->status, $this->elapsed);
+        $p = BuildProgress::compute($this->status, $this->elapsed, $this->prepared);
 
         // An ERROR keeps the bar/checklist where they stalled (don't zero them).
         if ($this->status !== Website::STATUS_ERROR) {
